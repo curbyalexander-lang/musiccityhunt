@@ -1228,6 +1228,58 @@
             margin-left: 4px
         }
 
+        .practice-card {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--gold-bg);
+            border: 1px solid #f0dcae;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin: 0 0 4px;
+            font-size: 13.5px;
+            color: #6b5022
+        }
+
+        .practice-card.on {
+            background: var(--teal-bg);
+            border-color: #bfe3df;
+            color: #185f5a
+        }
+
+        .practice-card .btn {
+            flex: none
+        }
+
+        .badge.practice {
+            background: var(--teal-bg);
+            color: var(--teal);
+            border: 1.5px dashed var(--teal)
+        }
+
+        .chip.practice-chip {
+            background: var(--teal-bg);
+            color: var(--teal)
+        }
+
+        .banner.practice {
+            background: var(--teal);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .banner.practice button {
+            color: #fff;
+            text-decoration: underline;
+            font-weight: 700;
+            font-size: 13px
+        }
+
         .map-tools {
             display: flex;
             gap: 6px
@@ -2461,6 +2513,7 @@
         <div id="watchBanner" class="banner watch hidden">Live map and photos. <a id="joinLink" href="#">Join the hunt ›</a></div>
         <div id="testBanner" class="banner hidden">TEST MODE: tap the map to fake your location. These posts are kept
             separate from the real game.</div>
+        <div id="practiceBanner" class="banner practice hidden"><span id="practiceText">Practice mode</span><button type="button" id="practiceExit">Exit practice</button></div>
         <div id="closedBanner" class="banner closed hidden">This hunt is closed. You can look around, but new posts are
             turned off.</div>
         <div id="gpsBar" class="gps"><span class="dot"></span><span id="gpsText">Finding your location…</span></div>
@@ -2733,7 +2786,8 @@
             gameId: null, meta: null, rawStops: {}, stops: [], stopById: {}, total: 0,
             posts: [], tab: "hunt", pos: null, sim: null, gpsErr: null,
             board: [], myPts: 0, myRank: null, myFound: new Map(), confirmRm: null,
-            draft: null
+            draft: null,
+            practice: false, practicePosts: []   // practice mode: posts kept only on this phone
         };
         const thumbCache = new Map();
         let pending = null, sheetCleanup = null, signingUp = false, signUpMode = false;
@@ -2988,6 +3042,7 @@
             detachGame();
             state.gameId = id; writeLS(LAST_KEY, id);
             state.meta = state.gamesMeta[id]; state.rawStops = {}; state.posts = []; state.confirmRm = null;
+            state.practice = false; state.practicePosts = [];
             if (DEMO) state.sim = null;
             restock(); recompute(); mapNeedsFit = true;
             const sref = listen(() => db.ref("gameStops/" + id), s => {
@@ -3022,7 +3077,9 @@
             document.title = nameText(m) || APP_TITLE.join(" ");
             $("#testBanner").classList.toggle("hidden", !TEST);
             if (DEMO) $("#testBanner").textContent = "DEMO: nothing is shared with anyone. Tap the map or use Jump here to move around.";
-            $("#closedBanner").classList.toggle("hidden", isOpen());
+            $("#closedBanner").classList.toggle("hidden", isOpen() || state.practice);
+            $("#practiceBanner").classList.toggle("hidden", !state.practice);
+            if (state.practice) $("#practiceText").textContent = `Practice mode · ${practiceLeft()} of ${PRACTICE_MAX} practice posts left`;
             const spec = !!state.spectator;
             $("#orgBtn").classList.toggle("hidden", !state.isOrg || spec);
             $("#homeBtn").classList.toggle("hidden", spec);
@@ -3062,6 +3119,7 @@
             $("#scorePill").onclick = openAccount;
             $("#homeBtn").onclick = () => { closeSheet(); showPicker(); };
             $("#orgBtn").onclick = () => { closeSheet(); openOrg(); };
+            $("#practiceExit").onclick = () => endPractice();
             $("#shareBtn").onclick = () => shareHunt();
             $("#recenter").onclick = () => { const p = currentPos(); if (p && map) map.setView([p.lat, p.lng], 16); else toast("No location yet"); };
             $("#sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
@@ -3091,6 +3149,27 @@
             }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
         }
         function currentPos() { return state.sim || state.pos; }
+
+        // ---------------- practice mode ----------------
+        // Lets anyone try posting from anywhere: they pick their spot on the map, and up to
+        // PRACTICE_MAX practice posts are kept only on their phone (never saved, scored or shared).
+        const PRACTICE_MAX = 3;
+        const simOK = () => TEST || state.practice;          // may the player choose a pretend location?
+        const shownPosts = () => state.practice ? state.practicePosts.concat(state.posts) : state.posts;
+        const findPost = id => shownPosts().find(x => x.id === id);
+        const practiceLeft = () => Math.max(0, PRACTICE_MAX - state.practicePosts.length);
+        function startPractice() {
+            state.practice = true; state.practicePosts = []; state.confirmRm = null;
+            state.sim = state.pos ? { lat: state.pos.lat, lng: state.pos.lng, acc: 5, ts: Date.now() } : null;
+            render();
+            toast("Practice mode: use Jump here, or tap the map, to pick where you are.", 4000);
+        }
+        function endPractice() {
+            state.practice = false; state.practicePosts = []; state.confirmRm = null;
+            if (!TEST) state.sim = null;
+            updateMeMarker(); render();
+            toast("Practice mode ended. Your practice posts were cleared.", 3000);
+        }
         function nearestInfo() {
             const p = currentPos(); if (!p || !state.stops.length) return null;
             let best = null;
@@ -3101,7 +3180,8 @@
             if (state.spectator) { $("#gpsBar").classList.add("hidden"); return; }   // public viewers have no GPS
             const bar = $("#gpsBar"), txt = $("#gpsText");
             bar.className = "gps";
-            if (state.sim) { bar.classList.add("warn"); txt.textContent = "Using a test location (tap the map to move it)."; return; }
+            if (state.sim) { bar.classList.add("warn"); txt.textContent = state.practice ? "Practice location. Use Jump here or tap the map to move it." : "Using a test location (tap the map to move it)."; return; }
+            if (state.practice && !state.sim) { bar.classList.add("warn"); txt.textContent = "Practice mode: use Jump here or tap the map to pick where you are."; return; }
             if (state.gpsErr && !state.pos) { bar.classList.add("bad"); txt.textContent = state.gpsErr; return; }
             if (!state.pos) { txt.textContent = "Finding your location…"; return; }
             const n = nearestInfo(), acc = Math.round(state.pos.acc);
@@ -3149,6 +3229,8 @@
 
         function renderHunt() {
             const p = currentPos(), found = state.myFound, open = isOpen();
+            const pFound = new Map(state.practicePosts.map(x => [x.locId, x]));
+            const canPost = open || state.practice;
             const homeLabel = (state.meta && state.meta.homeLabel) || "home base";
             const list = state.stops.map(s => ({ s, d: p ? distM(p, s) : null, f: found.get(s.id), near: inRange(s) }));
             list.sort((a, b) => (b.near - a.near) || (!!a.f - !!b.f) || (a.d != null && b.d != null ? a.d - b.d : 0));
@@ -3164,9 +3246,12 @@
       </div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>
+    ${state.practice
+        ? `<div class="practice-card on"><div><b>Practice mode</b> · ${practiceLeft()} of ${PRACTICE_MAX} left<br>Tap <b>Jump here</b> on a stop, or tap the map, to pretend you're there. Practice posts aren't saved or scored, and only you can see them.</div><button type="button" class="btn small ghost" data-practice-end>Exit</button></div>`
+        : `<div class="practice-card"><div><b>New to the hunt?</b> Try up to ${PRACTICE_MAX} practice posts from anywhere. They aren't saved or scored.</div><button type="button" class="btn small teal" data-practice-start>Practice</button></div>`}
     <div class="sect">Stops${p ? " · nearest first" : ""}</div>
     ${list.length ? list.map(({ s, d, f, near }) => `
-      <div class="stop ${f ? "found" : ""} ${near && !f && open ? "inrange" : ""}">
+      <div class="stop ${f ? "found" : ""} ${near && !f && !pFound.has(s.id) && canPost ? "inrange" : ""}">
         <div class="pts">${s.points}<small>PTS</small></div>
         <div class="body">
           <h3>${esc(s.name)}</h3>
@@ -3174,10 +3259,12 @@
           ${s.task ? `<span class="task">📸 ${esc(s.task)}</span>` : ""}
           <div class="meta">
             ${f ? `<span class="badge found">✓ Found · +${s.points}</span>`
-                    : near && open ? `<button class="btn small teal" data-post="${esc(s.id)}">Post here</button>`
+                    : pFound.has(s.id) ? `<span class="badge practice">✓ Practice</span>`
+                    : near && canPost ? `<button class="btn small teal" data-post="${esc(s.id)}">${state.practice ? "Practice post" : "Post here"}</button>`
                         : `<span>${d != null ? fmtDist(d) + " away" : s.miles + " mi from " + esc(homeLabel)}</span>`}
             ${f ? `<button class="linkbtn" data-view="${esc(f.id)}">View post</button>`
-                    : TEST ? (near ? "" : `<button class="linkbtn" data-jump="${esc(s.id)}">Jump here ›</button>`)
+                    : pFound.has(s.id) ? `<button class="linkbtn" data-view="${esc(pFound.get(s.id).id)}">View</button>`
+                    : simOK() ? (near ? "" : `<button class="linkbtn" data-jump="${esc(s.id)}">Jump here ›</button>`)
                         : `<a href="${dirUrl(s)}" target="_blank" rel="noopener">Directions ›</a>`}
           </div>
         </div>
@@ -3185,7 +3272,9 @@
     <p class="hint" style="text-align:center;margin-top:16px">${open ? `Get within ${geofence()} m of a stop and the Post button appears.` : "This hunt is closed, so posting is turned off."}</p>
   </div>`;
             $$("#tab-hunt [data-post]").forEach(b => b.onclick = () => openPost(state.stopById[b.dataset.post]));
-            $$("#tab-hunt [data-view]").forEach(b => b.onclick = () => openPhoto(state.posts.find(x => x.id === b.dataset.view)));
+            $$("#tab-hunt [data-practice-start]").forEach(b => b.onclick = () => startPractice());
+            $$("#tab-hunt [data-practice-end]").forEach(b => b.onclick = () => endPractice());
+            $$("#tab-hunt [data-view]").forEach(b => b.onclick = () => openPhoto(findPost(b.dataset.view)));
             $$("#tab-hunt [data-jump]").forEach(b => b.onclick = () => {
                 const s = state.stopById[b.dataset.jump];
                 state.sim = { lat: s.lat + 0.0002, lng: s.lng, acc: 5, ts: Date.now() };
@@ -3195,7 +3284,7 @@
         }
 
         function renderFeed() {
-            const posts = state.posts.filter(p => state.stopById[p.locId]).slice(0, 80);
+            const posts = shownPosts().filter(p => state.stopById[p.locId]).slice(0, 80);
             const mod = canEdit(state.meta);
             if (!posts.length) { $("#tab-feed").innerHTML = `<div class="wrap empty">No posts yet.<br>Be the first one out the door!</div>`; return; }
             $("#tab-feed").innerHTML = `<div class="wrap">${posts.map(p => {
@@ -3204,13 +3293,13 @@
                 return `<div class="post">
       <div class="hd"><div class="av" style="background:${userColor(p.username)}">${esc((p.username || "?")[0].toUpperCase())}</div>
         <div class="who"><div class="nm">${esc(p.username)}</div><div class="sub">${esc(s.name)} · ${ago(p.ts)}</div></div>
-        <div class="plus">+${s.points}</div>
+        ${p.practice ? `<span class="chip practice-chip">Practice</span>` : `<div class="plus">+${s.points}</div>`}
         ${mine ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Delete</button>`
               : mod ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Remove</button>` : ""}</div>
       <div class="ph" data-thumb="${esc(p.id)}"></div>
       ${p.caption ? `<div class="cap">${esc(p.caption)}</div>` : ""}
       ${state.confirmRm === p.id ? (mine
-          ? `<div class="confirm"><span>Delete your post? You'll lose its ${s.points} points, and you can post at this stop again.</span>
+          ? `<div class="confirm"><span>${p.practice ? "Delete this practice post? You'll get that practice post back." : `Delete your post? You'll lose its ${s.points} points, and you can post at this stop again.`}</span>
         <button class="btn small danger" data-rmyes="${esc(p.id)}">Delete</button><button class="btn small ghost" data-rmno>Keep</button></div>`
           : `<div class="confirm"><span>Remove this post for everyone? The player loses its points.</span>
         <button class="btn small danger" data-rmyes="${esc(p.id)}">Remove</button><button class="btn small ghost" data-rmno>Keep</button></div>`) : ""}
@@ -3218,14 +3307,19 @@
             }).join("")}</div>`;
             $$("#tab-feed [data-thumb]").forEach(el => {
                 loadThumb(el.dataset.thumb).then(u => { if (u) el.style.backgroundImage = `url(${u})`; });
-                el.onclick = () => openPhoto(state.posts.find(x => x.id === el.dataset.thumb));
+                el.onclick = () => openPhoto(findPost(el.dataset.thumb));
             });
             $$("#tab-feed [data-rm]").forEach(b => b.onclick = () => { state.confirmRm = b.dataset.rm; renderFeed(); });
             $$("#tab-feed [data-rmno]").forEach(b => b.onclick = () => { state.confirmRm = null; renderFeed(); });
-            $$("#tab-feed [data-rmyes]").forEach(b => b.onclick = () => removePost(state.posts.find(x => x.id === b.dataset.rmyes)));
+            $$("#tab-feed [data-rmyes]").forEach(b => b.onclick = () => removePost(findPost(b.dataset.rmyes)));
         }
         async function removePost(p) {
             if (!p) return;
+            if (p.practice) {
+                state.practicePosts = state.practicePosts.filter(x => x !== p);
+                state.confirmRm = null; render(); toast("Practice post deleted");
+                return;
+            }
             const e = envPath(), u = {};
             u[`${e}/posts/${p.id}`] = null; u[`${e}/thumbs/${p.id}`] = null; u[`${e}/photos/${p.id}`] = null;
             u[`${e}/claims/${p.uid}/${p.locId}`] = null;
@@ -3262,6 +3356,12 @@
             if (!p) return;
             const s = state.stopById[p.locId] || { name: "" };
             const lb = $("#lightbox"), img = $("#lbImg");
+            if (p.practice) {
+                img.src = p.full;
+                $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(s.name)} · practice<br>${esc(p.caption || "")}`;
+                lb.classList.remove("hidden");
+                return;
+            }
             img.src = (await loadThumb(p.id)) || "";
             $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(s.name)}<br>${esc(p.caption || "")}`;
             lb.classList.remove("hidden");
@@ -3347,9 +3447,9 @@
             postLayer = L.layerGroup().addTo(map);
             map.on("zoomend", () => updateMapLayers());
             map.on("click", e => {
-                if (!TEST) return;
+                if (!simOK()) return;
                 state.sim = { lat: e.latlng.lat, lng: e.latlng.lng, acc: 5, ts: Date.now() };
-                updateMeMarker(); render(); toast("Test location set");
+                updateMeMarker(); render(); toast(state.practice ? "Practice location set. Check the Hunt tab for stops you can post at." : "Test location set", 2600);
             });
             mapNeedsFit = true;
             updateMapLayers(); updateMeMarker();
@@ -3357,7 +3457,7 @@
         }
         function fitAll() {
             const pts = state.stops.map(s => [s.lat, s.lng])
-                .concat(state.hidePosts ? [] : state.posts.filter(p => typeof p.lat === "number" && state.stopById[p.locId]).map(p => [p.lat, p.lng]));
+                .concat(state.hidePosts ? [] : shownPosts().filter(p => typeof p.lat === "number" && state.stopById[p.locId]).map(p => [p.lat, p.lng]));
             if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.08), { maxZoom: 17 });
         }
         function updateMapLayers() {
@@ -3379,7 +3479,7 @@
             if (tb) { tb.textContent = state.hidePosts ? "Show posts" : "Hide posts"; tb.classList.toggle("on", !!state.hidePosts); }
             const lp = document.getElementById("legendPosts");
             if (lp) lp.style.opacity = state.hidePosts ? ".4" : "";
-            state.posts.forEach(p => {
+            shownPosts().forEach(p => {
                 if (state.hidePosts) return;
                 if (typeof p.lat !== "number" || !state.stopById[p.locId]) return;
                 const pt = map.project([p.lat, p.lng], zoom);
@@ -3400,7 +3500,7 @@
                 mk.on("popupopen", ev => {
                     const el = ev.popup.getElement();
                     el.querySelectorAll("[data-th]").forEach(t => loadThumb(t.dataset.th).then(u => { if (u) t.style.backgroundImage = `url(${u})`; }));
-                    el.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => openPhoto(state.posts.find(x => x.id === b.dataset.pid)));
+                    el.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => openPhoto(findPost(b.dataset.pid)));
                     const zb = el.querySelector("[data-zoomin]");
                     if (zb) zb.onclick = () => { map.closePopup(); map.setView([lat, lng], Math.min(map.getMaxZoom(), zoom + 3)); };
                 });
@@ -3434,12 +3534,14 @@
             if (sheetCleanup) { const f = sheetCleanup; sheetCleanup = null; f(); }
         }
         function openPost(s) {
-            if (!s || !isOpen()) return;
+            if (!s || (!isOpen() && !state.practice)) return;
+            if (state.practice && !practiceLeft()) { toast(`You've used all ${PRACTICE_MAX} practice posts. Delete one in the Feed, or exit practice mode.`, 4000); return; }
             pending = { stop: s, full: null, thumb: null };
             $("#sheetPanel").innerHTML = `<div class="grab"></div>
     <h2>${esc(s.name)}</h2>
     <div class="hint" style="font-size:14px">${s.task ? `Challenge: <b style="color:var(--coral-dk)">${esc(s.task)}</b> · ` : ""}worth ${s.points} pts</div>
-    ${state.meta && state.meta.public ? `<div class="hint" style="background:var(--gold-bg);color:#7a5210;border-radius:10px;padding:8px 10px;margin-top:10px">This hunt has a public page. Anyone with its link can see your photo, caption and username.</div>` : ""}
+    ${state.practice ? `<div class="hint" style="background:var(--teal-bg);color:#185f5a;border-radius:10px;padding:8px 10px;margin-top:10px">Practice post: it stays on this phone, isn't scored, and no one else sees it.</div>` : ""}
+    ${state.meta && state.meta.public && !state.practice ? `<div class="hint" style="background:var(--gold-bg);color:#7a5210;border-radius:10px;padding:8px 10px;margin-top:10px">This hunt has a public page. Anyone with its link can see your photo, caption and username.</div>` : ""}
     <input type="file" id="photoIn" accept="image/*" class="hidden">
     <label class="pick" id="pickBox" for="photoIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Take or choose a photo</span></label>
     <img id="prev" class="preview hidden" alt="">
@@ -3489,6 +3591,22 @@
             errEl.textContent = "";
             if (state.myFound.has(s.id)) { errEl.textContent = "You've already posted here."; return; }
             if (!inRange(s)) { errEl.textContent = `You need to be within ${geofence()} m of ${s.name} to post. Move a little closer and try again.`; return; }
+            if (state.practice) {
+                if (state.practicePosts.some(x => x.locId === s.id)) { errEl.textContent = "You already made a practice post here. Try another stop."; return; }
+                if (!practiceLeft()) { errEl.textContent = `You've used all ${PRACTICE_MAX} practice posts. Delete one in the Feed, or exit practice mode.`; return; }
+                const here = currentPos();
+                const post = {
+                    id: "practice-" + Date.now().toString(36), practice: true, uid: uid(), username: state.profile.username,
+                    locId: s.id, caption: $("#capIn").value.trim().slice(0, CAPTION_MAX),
+                    lat: +here.lat.toFixed(6), lng: +here.lng.toFixed(6), ts: Date.now(), full: pending.full
+                };
+                thumbCache.set(state.gameId + "/" + post.id, Promise.resolve(pending.thumb));
+                state.practicePosts.unshift(post);
+                closeSheet(); render();
+                const left = practiceLeft();
+                toast(left ? `Practice post added! ${left} left. See it in the Feed and on the Map.` : "Practice post added! That was your last one. When you're ready, exit practice mode and play for real.", 4000);
+                return;
+            }
             const p = currentPos(), me = uid(), e = envPath();
             btn.disabled = true; btn.textContent = "Uploading…";
             const id = db.ref(e + "/posts").push().key;
