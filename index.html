@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html>
 
@@ -36,6 +37,7 @@
 
 <body>
     <title>Photo Hunt</title>
+    <meta name="claude:search" content="A clickable preview of a GPS photo scavenger hunt app for phones. Players unlock stops by getting close, entering a code word or on the honor system, answer multiple choice, true or false, matching and short answer questions, and post photos to a shared map, feed and leaderboard. Organizers build and edit hunts. Sample players and posts; nothing is shared.">
     <meta name="description" content="Live map, photos and leaderboard from a GPS photo scavenger hunt.">
     <meta property="og:title" content="Photo Hunt">
     <meta property="og:description" content="Live map, photos and leaderboard from a GPS photo scavenger hunt.">
@@ -2810,10 +2812,6 @@
     </div>
     <div id="toast" class="toast" role="status"></div>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
     <script>
         // Shows a readable message if the app's code fails to start (for example after an edit).
         // Errors from scripts on other sites (the map and Firebase libraries, browser extensions,
@@ -2870,8 +2868,8 @@
 
         // DEMO_MODE = true runs the whole app in this browser with sample players and
         // posts, no Firebase needed. Adding ?demo to the address does the same.
-        const DEMO_MODE = false;
-        const SHOW_TILES = true;  // street and satellite maps (false where map images can't load)
+        const DEMO_MODE = true;
+        const SHOW_TILES = false;  // street and satellite maps (false where map images can't load)
 
         const MIN_POINTS = 10;    // lowest score a stop can be worth when points are worked out automatically
         const CAPTION_MAX = 140;
@@ -4650,7 +4648,7 @@
         // ============================================================================
         // DEMO MODE: an in-browser stand-in for Firebase, saved in this browser
         // ============================================================================
-        const DEMO_KEY = "photohunt-demo-v1";
+        const DEMO_KEY = "photohunt-demo-v2";   // new sample data for the updated preview
         function makeFakeFirebase() {
             let saved = null;
             try { saved = JSON.parse(localStorage.getItem(DEMO_KEY) || "null"); } catch { }
@@ -4773,6 +4771,16 @@
             if (fb._fresh) {
                 w(`gameMeta/${g.id}`, { ...g.meta, owner: "seed_owner", created: Date.now() - 86400000 });
                 const so = {}; g.stops.forEach((s, i) => { const { id, ...r } = s; so[id] = { ...r, order: i }; });
+                // preview extras: one stop for each unlock option and question type
+                so.ryman = { ...so.ryman, radius: 30, photo: "optional",
+                    q: { type: "mc", prompt: "What was the Ryman first built as?", options: ["A theater", "A church", "A train station"], answer: 1, must: true } };
+                so.parthenon = { ...so.parthenon, verify: "none", photo: "none", about: "Honor system: you can finish this stop from anywhere",
+                    q: { type: "tf", prompt: "Nashville's Parthenon is a full-scale replica of the one in Athens.", answer: true, must: true } };
+                so.cmhof = { ...so.cmhof, verify: "code", code: "GUITAR", about: "Indoor stop. The code word for this preview is GUITAR" };
+                so.wwii = { ...so.wwii, radius: 500,
+                    q: { type: "match", prompt: "Match each president to his Tennessee home.", pairs: [["Andrew Jackson", "The Hermitage"], ["James K. Polk", "Polk Place"], ["Andrew Johnson", "Greeneville"]], must: true } };
+                so.bna = { ...so.bna, radius: 1200,
+                    q: { type: "short", prompt: "What three-letter code does Nashville's airport use?", accept: ["bna"], must: true } };
                 w(`gameStops/${g.id}`, so);
                 // [player, stop, caption, minutes ago]
                 const posts = [
@@ -4832,3 +4840,4 @@
 </body>
 
 </html>
+</body></html>
