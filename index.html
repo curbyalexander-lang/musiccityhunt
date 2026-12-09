@@ -1228,6 +1228,224 @@
             margin-left: 4px
         }
 
+        .unlock-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px
+        }
+
+        .task.qchip {
+            background: #e8eefc;
+            color: #2d4a8a;
+            margin-left: 4px
+        }
+
+        .step-pill {
+            display: inline-block;
+            margin-top: 10px;
+            background: var(--ink);
+            color: #fff;
+            border-radius: 99px;
+            padding: 4px 11px;
+            font-size: 12.5px;
+            font-weight: 700
+        }
+
+        .note-teal {
+            background: var(--teal-bg);
+            color: #185f5a;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-top: 10px
+        }
+
+        .note-gold {
+            background: var(--gold-bg);
+            color: #7a5210;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-top: 10px
+        }
+
+        .q-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 14px 0 6px
+        }
+
+        .q-prompt {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 10px
+        }
+
+        .q-choice {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 10px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 15px
+        }
+
+        .q-choice:has(input:checked) {
+            border-color: var(--teal);
+            background: var(--teal-bg)
+        }
+
+        .q-choice input {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: var(--teal);
+            flex: none
+        }
+
+        .q-match {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14.5px
+        }
+
+        .q-match span {
+            min-width: 0
+        }
+
+        .q-match select,
+        .q-short {
+            width: 100%;
+            padding: 10px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            background: #fffdf8;
+            font-size: 16px
+        }
+
+        .answered {
+            margin-top: 12px;
+            background: var(--teal-bg);
+            color: #185f5a;
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 14px;
+            font-weight: 600
+        }
+
+        .no-photo {
+            margin: 0 14px;
+            padding: 18px 14px;
+            border-radius: 12px;
+            background: #e8eefc;
+            color: #2d4a8a;
+            font-weight: 700;
+            text-align: center
+        }
+
+        .answer-line {
+            padding: 8px 14px 0;
+            font-size: 13px;
+            color: #2d4a8a;
+            font-weight: 600
+        }
+
+        .answer-txt {
+            margin: 8px 14px 0;
+            padding: 8px 10px;
+            background: #f6f3ec;
+            border-radius: 8px;
+            font-size: 13.5px
+        }
+
+        .ed-sect {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 18px 0 8px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line)
+        }
+
+        .q-edit-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink2);
+            margin: 0 0 6px
+        }
+
+        .q-edit-label small {
+            font-weight: 500;
+            color: var(--muted)
+        }
+
+        .q-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .q-row input[type=radio] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--teal);
+            flex: none
+        }
+
+        .q-row input:not([type]) ,
+        .q-row .st-opt,
+        .q-row .st-ml,
+        .q-row .st-mr {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 11px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            background: #fffdf8;
+            font-size: 16px
+        }
+
+        .q-arrow {
+            color: var(--muted);
+            flex: none
+        }
+
+        .q-x {
+            flex: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            color: var(--danger);
+            font-size: 20px;
+            line-height: 1
+        }
+
+        .pop-q {
+            background: #e8eefc;
+            color: #2d4a8a;
+            border-radius: 8px;
+            padding: 10px;
+            font-weight: 700;
+            margin-bottom: 6px
+        }
+
+        .pop-th.q {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8eefc;
+            font-size: 20px
+        }
+
         .practice-card {
             display: flex;
             gap: 12px;
@@ -2764,7 +2982,7 @@
         // Points: a stop's own points if set, otherwise miles from home base x points per mile.
         // Miles: the stop's own miles if set, otherwise the straight-line distance from home base.
         function buildStops(meta, raw) {
-            const list = Object.entries(raw || {}).map(([id, s]) => ({ ...s, id }));
+            const list = Object.entries(raw || {}).map(([id, s]) => ({ ...s, id, q: normQ(s.q) }));
             list.sort((a, b) => num(a.order, 0) - num(b.order, 0));
             const home = list.find(s => s.id === (meta && meta.homeId));
             const ppm = num(meta && meta.ppm, 10);
@@ -2787,7 +3005,8 @@
             posts: [], tab: "hunt", pos: null, sim: null, gpsErr: null,
             board: [], myPts: 0, myRank: null, myFound: new Map(), confirmRm: null,
             draft: null,
-            practice: false, practicePosts: []   // practice mode: posts kept only on this phone
+            practice: false, practicePosts: [],  // practice mode: posts kept only on this phone
+            codeOK: new Set()                    // stops unlocked with their code word this visit
         };
         const thumbCache = new Map();
         let pending = null, sheetCleanup = null, signingUp = false, signUpMode = false;
@@ -2797,6 +3016,28 @@
         const uid = () => state.user && state.user.uid;
         const envPath = (id = state.gameId) => `games/${id}/${TEST ? "sandbox" : "live"}`;
         const geofence = () => num(state.meta && state.meta.geofence, 100);
+        // Each stop can have its own unlock area (radius in meters) and its own way to unlock:
+        //   "gps"  = be inside the area,  "code" = be inside the area OR type the code word posted there,
+        //   "none" = honor system, no location check.
+        const stopRadius = s => num(s && s.radius, geofence());
+        const unlockMode = s => (s && (s.verify === "code" || s.verify === "none")) ? s.verify : "gps";
+        const fmtRadius = m => m >= 1000 ? `${+(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`;
+        // Each stop can also ask a question before (or instead of) the photo.
+        const Q_LABEL = { mc: "Multiple choice", tf: "True or false", match: "Matching", short: "Short answer" };
+        const hasQ = s => !!(s && s.q && Q_LABEL[s.q.type]);
+        // Firebase can return a saved list as an object with keys "0", "1", ... so turn those back into lists.
+        const toArr = v => Array.isArray(v) ? v : (v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
+        function normQ(q) {
+            if (!q || typeof q !== "object") return undefined;
+            const out = { ...q };
+            if (q.options != null) out.options = toArr(q.options);
+            if (q.pairs != null) out.pairs = toArr(q.pairs).map(toArr);
+            if (q.accept != null) out.accept = toArr(q.accept);
+            return out;
+        }
+        // Answers and code words are compared ignoring capitals, punctuation and extra spaces.
+        const normAnswer = v => String(v == null ? "" : v).toLowerCase().replace(/[\u2018\u2019]/g, "'")
+            .replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
         const isOpen = () => !!state.meta && state.meta.status !== "closed";
         const canEdit = m => !!m && (state.isOwner || (state.isOrg && m.owner === uid()));
 
@@ -2998,16 +3239,25 @@
                 afterLogin();
             } finally { signingUp = false; }
         }
+        // Turns Firebase's sign-in errors into plain messages. Firebase sometimes sends its
+        // raw error text (for example {"error":{"message":"INVALID_LOGIN_CREDENTIALS"...}}),
+        // so the message text is checked as well as the error code. Raw codes are never shown.
         function friendlyAuthError(err) {
-            const c = err && err.code || "";
-            if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "That email and password don't match an account.";
-            if (c.includes("email-already-in-use")) return "There's already an account with that email. Try signing in.";
-            if (c.includes("weak-password")) return "Use a password with at least 6 characters.";
-            if (c.includes("invalid-email")) return "That email address doesn't look right.";
-            if (c.includes("too-many-requests")) return "Too many tries. Wait a minute and try again.";
-            if (c.includes("network")) return "No connection. Check your signal and try again.";
-            if (c.includes("operation-not-allowed")) return "Email sign-in isn't turned on yet in Firebase (Authentication → Sign-in method).";
-            return err.message || "Something went wrong.";
+            const c = String(err && err.code || "");
+            const msg = String(err && err.message || "");
+            const has = re => re.test(c) || re.test(msg);
+            if (has(/invalid-credential|wrong-password|user-not-found|invalid-login|INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/i))
+                return "That email and password don't match an account. Check them and try again, or tap Forgot password.";
+            if (has(/email-already-in-use|EMAIL_EXISTS/i)) return "There's already an account with that email. Try signing in.";
+            if (has(/weak-password|WEAK_PASSWORD/i)) return "Use a password with at least 6 characters.";
+            if (has(/invalid-email|INVALID_EMAIL/i)) return "That email address doesn't look right.";
+            if (has(/too-many-requests|TOO_MANY_ATTEMPTS/i)) return "Too many tries. Wait a few minutes and try again, or tap Forgot password.";
+            if (has(/user-disabled|USER_DISABLED/i)) return "This account has been turned off. Contact the organizer.";
+            if (has(/network|timeout/i)) return "No connection. Check your signal and try again.";
+            if (has(/operation-not-allowed|OPERATION_NOT_ALLOWED/i)) return "Email sign-in isn't turned on yet in Firebase (Authentication → Sign-in method).";
+            // the app's own messages (like "That username is taken") have no code: show them as they are
+            if (!c && msg && !/[{}]|firebase|auth\//i.test(msg)) return msg;
+            return "Sign-in didn't work. Check your email and password and try again.";
         }
 
         // ============================================================================
@@ -3186,14 +3436,20 @@
             if (!state.pos) { txt.textContent = "Finding your location…"; return; }
             const n = nearestInfo(), acc = Math.round(state.pos.acc);
             if (!n) { txt.textContent = "This hunt doesn't have any stops yet."; return; }
-            if (acc > geofence()) { bar.classList.add("warn"); txt.textContent = `Weak GPS signal (±${acc} m). Step outside or away from tall buildings.`; return; }
+            if (acc > Math.max(stopRadius(n.s), 30)) { bar.classList.add("warn"); txt.textContent = `Weak GPS signal (±${acc} m). Step outside or away from tall buildings.`; return; }
             bar.classList.add("ok");
-            txt.textContent = n.d <= geofence() ? `You're at ${n.s.name}!` : `GPS ±${acc} m · nearest stop: ${n.s.name}, ${fmtDist(n.d)}`;
+            txt.textContent = n.d <= stopRadius(n.s) ? `You're at ${n.s.name}!` : `GPS ±${acc} m · nearest stop: ${n.s.name}, ${fmtDist(n.d)}`;
         }
-        function inRange(s) {
+        function nearStop(s) {   // GPS (or a practice/test location) inside this stop's unlock area
             const p = currentPos(); if (!p) return false;
             if (!state.sim && Date.now() - p.ts > 120000) return false;
-            return distM(p, s) <= geofence();
+            return distM(p, s) <= stopRadius(s);
+        }
+        function inRange(s) {    // may the player post at this stop right now?
+            const m = unlockMode(s);
+            if (m === "none") return true;
+            if (m === "code" && state.codeOK.has(state.gameId + "/" + s.id)) return true;
+            return nearStop(s);
         }
 
         // ---------------- scoring ----------------
@@ -3256,11 +3512,14 @@
         <div class="body">
           <h3>${esc(s.name)}</h3>
           ${s.about ? `<div class="about">${esc(s.about)}</div>` : ""}
-          ${s.task ? `<span class="task">📸 ${esc(s.task)}</span>` : ""}
+          ${s.task && s.photo !== "none" ? `<span class="task">📸 ${esc(s.task)}</span>` : ""}
+          ${hasQ(s) ? `<span class="task qchip">❓ ${Q_LABEL[s.q.type]}</span>` : ""}
+          <div class="unlock-hint">${unlockMode(s) === "none" ? "No location check" : unlockMode(s) === "code" ? `Unlocks within ${fmtRadius(stopRadius(s))}, or with a code word posted there` : `Unlocks within ${fmtRadius(stopRadius(s))}`}</div>
           <div class="meta">
             ${f ? `<span class="badge found">✓ Found · +${s.points}</span>`
                     : pFound.has(s.id) ? `<span class="badge practice">✓ Practice</span>`
-                    : near && canPost ? `<button class="btn small teal" data-post="${esc(s.id)}">${state.practice ? "Practice post" : "Post here"}</button>`
+                    : near && canPost ? `<button class="btn small teal" data-post="${esc(s.id)}">${state.practice ? "Practice post" : hasQ(s) ? "Start" : "Post here"}</button>`
+                    : unlockMode(s) === "code" && canPost ? `<button class="btn small ghost" data-code="${esc(s.id)}">Enter code</button>`
                         : `<span>${d != null ? fmtDist(d) + " away" : s.miles + " mi from " + esc(homeLabel)}</span>`}
             ${f ? `<button class="linkbtn" data-view="${esc(f.id)}">View post</button>`
                     : pFound.has(s.id) ? `<button class="linkbtn" data-view="${esc(pFound.get(s.id).id)}">View</button>`
@@ -3269,10 +3528,11 @@
           </div>
         </div>
       </div>`).join("") : `<div class="empty small">This hunt doesn't have any stops yet.</div>`}
-    <p class="hint" style="text-align:center;margin-top:16px">${open ? `Get within ${geofence()} m of a stop and the Post button appears.` : "This hunt is closed, so posting is turned off."}</p>
+    <p class="hint" style="text-align:center;margin-top:16px">${open ? "Get close to a stop and its button appears. Each stop says how close you need to be." : "This hunt is closed, so posting is turned off."}</p>
   </div>`;
             $$("#tab-hunt [data-post]").forEach(b => b.onclick = () => openPost(state.stopById[b.dataset.post]));
             $$("#tab-hunt [data-practice-start]").forEach(b => b.onclick = () => startPractice());
+            $$("#tab-hunt [data-code]").forEach(b => b.onclick = () => openCodeEntry(state.stopById[b.dataset.code]));
             $$("#tab-hunt [data-practice-end]").forEach(b => b.onclick = () => endPractice());
             $$("#tab-hunt [data-view]").forEach(b => b.onclick = () => openPhoto(findPost(b.dataset.view)));
             $$("#tab-hunt [data-jump]").forEach(b => b.onclick = () => {
@@ -3296,7 +3556,9 @@
         ${p.practice ? `<span class="chip practice-chip">Practice</span>` : `<div class="plus">+${s.points}</div>`}
         ${mine ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Delete</button>`
               : mod ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Remove</button>` : ""}</div>
-      <div class="ph" data-thumb="${esc(p.id)}"></div>
+      ${p.noPhoto ? `<div class="no-photo">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="ph" data-thumb="${esc(p.id)}"></div>`}
+      ${p.answer && !p.noPhoto ? `<div class="answer-line">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : ""}
+      ${p.answer && (mine || mod) ? `<div class="answer-txt"><b>${mine ? "Your answer" : "Answer"}:</b> ${esc(p.answer)}</div>` : ""}
       ${p.caption ? `<div class="cap">${esc(p.caption)}</div>` : ""}
       ${state.confirmRm === p.id ? (mine
           ? `<div class="confirm"><span>${p.practice ? "Delete this practice post? You'll get that practice post back." : `Delete your post? You'll lose its ${s.points} points, and you can post at this stop again.`}</span>
@@ -3354,6 +3616,15 @@
         }
         async function openPhoto(p) {
             if (!p) return;
+            $("#lbImg").classList.toggle("hidden", !!p.noPhoto);
+            if (p.noPhoto) {
+                const st = state.stopById[p.locId] || { name: "" };
+                const mineOrMod = p.uid === uid() || canEdit(state.meta);
+                $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(st.name)}<br>Answered the question${p.correct === true ? " correctly" : ""}.` +
+                    (p.answer && mineOrMod ? `<br><i>${esc(p.answer)}</i>` : "") + (p.caption ? `<br>${esc(p.caption)}` : "");
+                $("#lightbox").classList.remove("hidden");
+                return;
+            }
             const s = state.stopById[p.locId] || { name: "" };
             const lb = $("#lightbox"), img = $("#lbImg");
             if (p.practice) {
@@ -3467,7 +3738,7 @@
             state.posts.forEach(p => counts[p.locId] = (counts[p.locId] || 0) + 1);
             state.stops.forEach(s => {
                 const f = state.myFound.has(s.id);
-                L.circle([s.lat, s.lng], { radius: geofence(), color: f ? "#1f8a84" : "#e2553b", weight: 1, fillOpacity: .07, interactive: false }).addTo(stopLayer);
+                if (unlockMode(s) !== "none") L.circle([s.lat, s.lng], { radius: stopRadius(s), color: f ? "#1f8a84" : "#e2553b", weight: 1, fillOpacity: .07, dashArray: unlockMode(s) === "code" ? "5 5" : null, interactive: false }).addTo(stopLayer);
                 const sm = L.marker([s.lat, s.lng], { icon: stopIcon(s, f), zIndexOffset: 500 }).addTo(stopLayer);
                 if (!SHOW_TILES) sm.bindTooltip(s.name.replace(/ \(.*\)/, ""), { permanent: true, direction: "right", offset: [14, -18], className: "stop-label" });
                 sm.bindPopup(`<div class="pop-nm">${esc(s.name)}</div><div class="pop-sub">${s.points} pts${s.task ? " · " + esc(s.task) : ""}<br>${counts[s.id] || 0} post${counts[s.id] === 1 ? "" : "s"} so far</div><a href="${dirUrl(s)}" target="_blank" rel="noopener">Directions ›</a>`);
@@ -3494,7 +3765,7 @@
                 mk.bindPopup(`<div class="pop-nm">${n} posts here</div>
                     ${canZoom ? `<button type="button" class="linkbtn" data-zoomin style="padding:2px 0 6px">Zoom in to spread them out ›</button>` : ""}
                     <div class="pop-list">${g.posts.map(p => `<button type="button" class="pop-item" data-pid="${esc(p.id)}">
-                        <span class="pop-th" data-th="${esc(p.id)}"></span>
+                        ${p.noPhoto ? `<span class="pop-th q">❓</span>` : `<span class="pop-th" data-th="${esc(p.id)}"></span>`}
                         <span class="pop-txt"><b>${esc(p.username)}</b><small>${esc(state.stopById[p.locId].name)} · ${ago(p.ts)}</small>${p.caption ? `<span>${esc(p.caption)}</span>` : ""}</span>
                     </button>`).join("")}</div>`, { maxHeight: 280, minWidth: 230, autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
                 mk.on("popupopen", ev => {
@@ -3507,7 +3778,7 @@
             });
             groups.filter(g => g.posts.length === 1).map(g => g.posts[0]).forEach(p => {
                 const mk = L.marker([p.lat, p.lng], { zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="post-dot" style="background:${userColor(p.username)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(postLayer);
-                mk.bindPopup(`<div class="pop-ph" data-pop="${esc(p.id)}"></div><div class="pop-nm">${esc(p.username)}</div><div class="pop-sub">${esc(state.stopById[p.locId].name)} · ${ago(p.ts)}</div>${p.caption ? `<div style="margin-top:4px">${esc(p.caption)}</div>` : ""}`, { autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
+                mk.bindPopup(`${p.noPhoto ? `<div class="pop-q">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="pop-ph" data-pop="${esc(p.id)}"></div>`}<div class="pop-nm">${esc(p.username)}</div><div class="pop-sub">${esc(state.stopById[p.locId].name)} · ${ago(p.ts)}</div>${p.caption ? `<div style="margin-top:4px">${esc(p.caption)}</div>` : ""}`, { autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
                 mk.on("popupopen", ev => {
                     const el = ev.popup.getElement().querySelector("[data-pop]");
                     loadThumb(p.id).then(u => { if (u && el) el.style.backgroundImage = `url(${u})`; });
@@ -3536,21 +3807,63 @@
         function openPost(s) {
             if (!s || (!isOpen() && !state.practice)) return;
             if (state.practice && !practiceLeft()) { toast(`You've used all ${PRACTICE_MAX} practice posts. Delete one in the Feed, or exit practice mode.`, 4000); return; }
-            pending = { stop: s, full: null, thumb: null };
-            $("#sheetPanel").innerHTML = `<div class="grab"></div>
+            const q = hasQ(s) ? s.q : null;
+            pending = {
+                stop: s, full: null, thumb: null, q,
+                photoMode: q ? (s.photo === "optional" || s.photo === "none" ? s.photo : "required") : "required",
+                answer: null, correct: null, tries: 0, step: q ? "question" : "photo",
+                order: q && q.type === "match" ? shuffledIndexes(q.pairs.length) : null
+            };
+            renderPostSheet();
+            $("#sheet").classList.remove("hidden"); $("#sheetPanel").scrollTop = 0;
+        }
+        function shuffledIndexes(n) {
+            const a = [...Array(n).keys()];
+            for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+            if (n > 1 && a.every((v, i) => v === i)) [a[0], a[1]] = [a[1], a[0]];   // never show the answers in order
+            return a;
+        }
+        function postSheetHead(s) {
+            const both = pending.q && pending.photoMode !== "none";
+            const step = !both ? "" : pending.step === "question" ? "Step 1 of 2: answer the question"
+                : `Step 2 of 2: ${pending.photoMode === "optional" ? "add a photo if you like" : "add your photo"}`;
+            const photoStep = pending.step === "photo" && pending.photoMode !== "none";
+            return `<div class="grab"></div>
     <h2>${esc(s.name)}</h2>
-    <div class="hint" style="font-size:14px">${s.task ? `Challenge: <b style="color:var(--coral-dk)">${esc(s.task)}</b> · ` : ""}worth ${s.points} pts</div>
-    ${state.practice ? `<div class="hint" style="background:var(--teal-bg);color:#185f5a;border-radius:10px;padding:8px 10px;margin-top:10px">Practice post: it stays on this phone, isn't scored, and no one else sees it.</div>` : ""}
-    ${state.meta && state.meta.public && !state.practice ? `<div class="hint" style="background:var(--gold-bg);color:#7a5210;border-radius:10px;padding:8px 10px;margin-top:10px">This hunt has a public page. Anyone with its link can see your photo, caption and username.</div>` : ""}
+    <div class="hint" style="font-size:14px">${s.task && pending.photoMode !== "none" ? `Challenge: <b style="color:var(--coral-dk)">${esc(s.task)}</b> · ` : ""}worth ${s.points} pts</div>
+    ${step ? `<div class="step-pill">${step}</div>` : ""}
+    ${state.practice ? `<div class="hint note-teal">Practice post: it stays on this phone, isn't scored, and no one else sees it.</div>` : ""}
+    ${state.meta && state.meta.public && !state.practice && photoStep ? `<div class="hint note-gold">This hunt has a public page. Anyone with its link can see your photo, caption and username.</div>` : ""}`;
+        }
+        function renderPostSheet() {
+            const s = pending.stop, q = pending.q, me = state.profile.username;
+            if (pending.step === "question") {
+                const checks = q.must && (q.type !== "short" || (q.accept || []).length);
+                $("#sheetPanel").innerHTML = postSheetHead(s) + questionHTML(q) + `<div class="err" id="qErr"></div>
+    <div class="stack"><button class="btn" id="qSubmit">${checks ? "Check answer" : "Submit answer"}</button><button class="btn ghost" id="cancelBtn">Cancel</button></div>`;
+                $("#cancelBtn").onclick = closeSheet;
+                $("#qSubmit").onclick = checkAnswer;
+                return;
+            }
+            const done = pending.answer != null ? `<div class="answered">${pending.correct === true ? "✓ Correct!" : "✓ Answer saved."}${pending.photoMode === "optional" ? " Add a photo if you like, or finish now." : pending.photoMode === "required" ? " Now add your photo." : ""}</div>` : "";
+            if (pending.photoMode === "none") {
+                $("#sheetPanel").innerHTML = postSheetHead(s) + done + `<div class="err" id="postErr"></div>
+    <div class="stack"><button class="btn" id="postBtn">Finish this stop</button><button class="btn ghost" id="cancelBtn">Cancel</button></div>`;
+                $("#cancelBtn").onclick = closeSheet;
+                $("#postBtn").onclick = submitPost;
+                return;
+            }
+            const optional = pending.photoMode === "optional";
+            const label = () => pending.full || !optional ? `Post as ${me}` : "Finish without a photo";
+            $("#sheetPanel").innerHTML = postSheetHead(s) + done + `
     <input type="file" id="photoIn" accept="image/*" class="hidden">
-    <label class="pick" id="pickBox" for="photoIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Take or choose a photo</span></label>
+    <label class="pick" id="pickBox" for="photoIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>${optional ? "Add a photo (optional)" : "Take or choose a photo"}</span></label>
     <img id="prev" class="preview hidden" alt="">
     <label class="field"><span>Caption</span><textarea id="capIn" rows="2" maxlength="${CAPTION_MAX}" placeholder="Say something…"></textarea></label>
     <div class="count"><span id="capN">0</span>/${CAPTION_MAX}</div>
     <div class="err" id="postErr"></div>
-    <div class="stack"><button class="btn" id="postBtn" disabled>Post as ${esc(state.profile.username)}</button>
+    <div class="stack"><button class="btn" id="postBtn" ${optional ? "" : "disabled"}>${esc(label())}</button>
     <button class="btn ghost" id="cancelBtn">Cancel</button></div>`;
-            $("#sheet").classList.remove("hidden"); $("#sheetPanel").scrollTop = 0;
             $("#cancelBtn").onclick = closeSheet;
             $("#capIn").oninput = e => $("#capN").textContent = e.target.value.length;
             $("#photoIn").onchange = async e => {
@@ -3560,14 +3873,71 @@
                     const img = await loadImage(file);
                     pending.full = shrink(img, 1280, 0.72, 550000) || shrink(img, 960, 0.6, 550000);
                     pending.thumb = shrink(img, 400, 0.62, 75000) || shrink(img, 280, 0.55, 75000);
-                    if (!pending.full || !pending.thumb) throw new Error("That photo couldn't be processed. Try another.");
+                    if (!pending.full || !pending.thumb) { pending.full = pending.thumb = null; throw new Error("That photo couldn't be processed. Try another."); }
                     $("#prev").src = pending.full; $("#prev").classList.remove("hidden");
                     $("#pickBox span").textContent = "Change photo";
-                    $("#postBtn").disabled = false;
                 } catch (err) { $("#postErr").textContent = err.message; }
-                $("#postBtn").textContent = `Post as ${state.profile.username}`;
+                $("#postBtn").disabled = !pending.full && !optional;
+                $("#postBtn").textContent = label();
             };
             $("#postBtn").onclick = submitPost;
+        }
+        function questionHTML(q) {
+            let body = "";
+            if (q.type === "mc") body = q.options.map((o, i) => `<label class="q-choice"><input type="radio" name="qa" value="${i}"> <span>${esc(o)}</span></label>`).join("");
+            if (q.type === "tf") body = `<label class="q-choice"><input type="radio" name="qa" value="true"> <span>True</span></label><label class="q-choice"><input type="radio" name="qa" value="false"> <span>False</span></label>`;
+            if (q.type === "match") body = `<div class="hint" style="margin:0 0 8px">Choose the match for each item.</div>` + q.pairs.map((pr, i) =>
+                `<div class="q-match"><span>${esc(pr[0])}</span><select data-mi="${i}" aria-label="Match for ${esc(pr[0])}"><option value="">Choose…</option>${pending.order.map(j => `<option value="${j}">${esc(q.pairs[j][1])}</option>`).join("")}</select></div>`).join("");
+            if (q.type === "short") body = `<textarea id="qShort" class="q-short" rows="3" maxlength="300" placeholder="Type your answer" aria-label="Your answer"></textarea>`;
+            return `<div class="q-card"><div class="q-prompt">${esc(q.prompt)}</div>${body}</div>`;
+        }
+        function checkAnswer() {
+            const q = pending.q, err = msg => { $("#qErr").textContent = msg; };
+            let text = null, correct = null;
+            if (q.type === "mc" || q.type === "tf") {
+                const r = $('#sheetPanel input[name="qa"]:checked');
+                if (!r) return err("Pick an answer.");
+                if (q.type === "mc") { const i = +r.value; text = q.options[i]; correct = i === q.answer; }
+                else { const v = r.value === "true"; text = v ? "True" : "False"; correct = v === !!q.answer; }
+            }
+            if (q.type === "match") {
+                const sels = $$("#sheetPanel [data-mi]");
+                if (sels.some(x => x.value === "")) return err("Choose a match for every item.");
+                correct = sels.every(x => +x.value === +x.dataset.mi);
+                text = sels.map(x => `${q.pairs[+x.dataset.mi][0]} → ${q.pairs[+x.value][1]}`).join("; ");
+            }
+            if (q.type === "short") {
+                const v = $("#qShort").value.trim();
+                if (!v) return err("Type an answer.");
+                text = v;
+                if (q.accept && q.accept.length) correct = q.accept.includes(normAnswer(v));
+            }
+            if (q.must && correct === false) {
+                pending.tries++;
+                return err(pending.tries >= 3 ? "Not quite. Look around the stop for clues, then try again." : "Not quite. Try again.");
+            }
+            pending.answer = text; pending.correct = correct; pending.step = "photo";
+            renderPostSheet(); $("#sheetPanel").scrollTop = 0;
+        }
+        // Code word entry for stops that can be unlocked with a word posted at the location
+        function openCodeEntry(s) {
+            if (!s) return;
+            $("#sheetPanel").innerHTML = `<div class="grab"></div><h2>${esc(s.name)}</h2>
+    <p class="hint" style="font-size:14px">Look for the code word posted at this stop and type it here. It unlocks the stop even when GPS can't find you indoors.</p>
+    <form id="codeForm"><label class="field"><span>Code word</span><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></label>
+    <div class="err" id="codeErr"></div>
+    <div class="stack"><button class="btn" type="submit">Unlock</button><button class="btn ghost" type="button" id="codeCancel">Cancel</button></div></form>`;
+            $("#sheet").classList.remove("hidden"); $("#sheetPanel").scrollTop = 0;
+            setTimeout(() => { const i = $("#codeIn"); if (i) i.focus(); }, 150);
+            $("#codeCancel").onclick = closeSheet;
+            $("#codeForm").onsubmit = e => {
+                e.preventDefault();
+                const typed = normAnswer($("#codeIn").value);
+                if (typed && typed === normAnswer(s.code)) {
+                    state.codeOK.add(state.gameId + "/" + s.id);
+                    closeSheet(); toast("Unlocked!"); render(); openPost(s);
+                } else $("#codeErr").textContent = "That isn't the code word for this stop. Check the spelling and try again.";
+            };
         }
         function loadImage(file) {
             return new Promise((res, rej) => {
@@ -3586,50 +3956,66 @@
             return out.length <= limit ? out : null;
         }
         async function submitPost() {
-            if (!pending || !pending.full) return;
+            if (!pending) return;
+            if (pending.q && pending.answer == null) return;
+            if (pending.photoMode === "required" && !pending.full) return;
             const s = pending.stop, btn = $("#postBtn"), errEl = $("#postErr");
             errEl.textContent = "";
             if (state.myFound.has(s.id)) { errEl.textContent = "You've already posted here."; return; }
-            if (!inRange(s)) { errEl.textContent = `You need to be within ${geofence()} m of ${s.name} to post. Move a little closer and try again.`; return; }
+            if (!inRange(s)) {
+                errEl.textContent = unlockMode(s) === "code"
+                    ? `You need to be within ${fmtRadius(stopRadius(s))} of ${s.name}, or enter its code word.`
+                    : `You need to be within ${fmtRadius(stopRadius(s))} of ${s.name} to post. Move a little closer and try again.`;
+                return;
+            }
+            const capEl = $("#capIn");
+            const caption = capEl ? capEl.value.trim().slice(0, CAPTION_MAX) : "";
+            const extra = {};
+            if (pending.answer != null) extra.answer = String(pending.answer).slice(0, 300);
+            if (pending.correct != null) extra.correct = pending.correct;
+            if (!pending.full) extra.noPhoto = true;
+            const here = currentPos();
+            if (!here) extra.noGps = true;   // honor-system or code-word stop with no GPS fix: placed at the stop
+            const spot = here || { lat: s.lat, lng: s.lng, acc: 0 };
             if (state.practice) {
                 if (state.practicePosts.some(x => x.locId === s.id)) { errEl.textContent = "You already made a practice post here. Try another stop."; return; }
                 if (!practiceLeft()) { errEl.textContent = `You've used all ${PRACTICE_MAX} practice posts. Delete one in the Feed, or exit practice mode.`; return; }
-                const here = currentPos();
                 const post = {
                     id: "practice-" + Date.now().toString(36), practice: true, uid: uid(), username: state.profile.username,
-                    locId: s.id, caption: $("#capIn").value.trim().slice(0, CAPTION_MAX),
-                    lat: +here.lat.toFixed(6), lng: +here.lng.toFixed(6), ts: Date.now(), full: pending.full
+                    locId: s.id, caption, lat: +spot.lat.toFixed(6), lng: +spot.lng.toFixed(6), ts: Date.now(), full: pending.full, ...extra
                 };
-                thumbCache.set(state.gameId + "/" + post.id, Promise.resolve(pending.thumb));
+                if (pending.thumb) thumbCache.set(state.gameId + "/" + post.id, Promise.resolve(pending.thumb));
                 state.practicePosts.unshift(post);
                 closeSheet(); render();
                 const left = practiceLeft();
                 toast(left ? `Practice post added! ${left} left. See it in the Feed and on the Map.` : "Practice post added! That was your last one. When you're ready, exit practice mode and play for real.", 4000);
                 return;
             }
-            const p = currentPos(), me = uid(), e = envPath();
-            btn.disabled = true; btn.textContent = "Uploading…";
+            const me = uid(), e = envPath();
+            const restore = pending.full ? `Post as ${state.profile.username}` : pending.photoMode === "none" ? "Finish this stop" : "Finish without a photo";
+            btn.disabled = true; btn.textContent = pending.full ? "Uploading…" : "Saving…";
             const id = db.ref(e + "/posts").push().key;
-            const caption = $("#capIn").value.trim().slice(0, CAPTION_MAX);
             const updates = {};
             updates[`${e}/posts/${id}`] = {
                 uid: me, username: state.profile.username, locId: s.id, caption,
-                lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), acc: Math.round(p.acc || 0), ts: TS()
+                lat: +spot.lat.toFixed(6), lng: +spot.lng.toFixed(6), acc: Math.round(spot.acc || 0), ts: TS(), ...extra
             };
             updates[`${e}/claims/${me}/${s.id}`] = id;
-            updates[`${e}/thumbs/${id}`] = pending.thumb;
-            updates[`${e}/photos/${id}`] = pending.full;
+            if (pending.full) {
+                updates[`${e}/thumbs/${id}`] = pending.thumb;
+                updates[`${e}/photos/${id}`] = pending.full;
+            }
             const thumb = pending.thumb;
             try {
                 await db.ref().update(updates);
-                thumbCache.set(state.gameId + "/" + id, Promise.resolve(thumb));
+                if (thumb) thumbCache.set(state.gameId + "/" + id, Promise.resolve(thumb));
                 closeSheet();
                 toast(`+${s.points} points at ${s.name}!`);
             } catch (err) {
                 errEl.textContent = String(err.message || err).toLowerCase().includes("permission")
                     ? "That post was refused. You may have already posted here, or the hunt may be closed."
-                    : "Upload failed. Check your signal and try again.";
-                btn.disabled = false; btn.textContent = `Post as ${state.profile.username}`;
+                    : "Saving failed. Check your signal and try again.";
+                btn.disabled = false; btn.textContent = restore;
             }
         }
 
@@ -3763,13 +4149,13 @@
                 // Copy of a hunt: same stops and settings, new link, no players or posts
                 const m = state.gamesMeta[id]; if (!m) return;
                 const raw = (await readWithRetry("gameStops/" + id)).val() || {};
-                const stops = Object.entries(raw).map(([sid, s]) => ({ ...s, id: sid })).sort((a, b) => num(a.order, 0) - num(b.order, 0));
+                const stops = Object.entries(raw).map(([sid, s]) => ({ ...s, id: sid, q: normQ(s.q) })).sort((a, b) => num(a.order, 0) - num(b.order, 0));
                 const { owner, created, updated, ...settings } = m;
                 d = { isNew: true, duplicateOf: id, id: freeLinkName(id), idTouched: false, meta: { ...settings, status: "open" }, stops };
             } else if (id) {
                 const m = state.gamesMeta[id]; if (!m) return;
                 const raw = (await db.ref("gameStops/" + id).once("value")).val() || {};
-                const stops = Object.entries(raw).map(([sid, s]) => ({ ...s, id: sid })).sort((a, b) => num(a.order, 0) - num(b.order, 0));
+                const stops = Object.entries(raw).map(([sid, s]) => ({ ...s, id: sid, q: normQ(s.q) })).sort((a, b) => num(a.order, 0) - num(b.order, 0));
                 d = { isNew: false, id, idTouched: true, meta: { ...m }, stops };
             } else {
                 d = {
@@ -3857,7 +4243,7 @@
                 : `<div class="stop-row">
         <div class="pts">${s.points}<small>PTS</small></div>
         <div class="body"><div class="sr-name">${esc(s.name)}${s.id === d.meta.homeId ? ' <span class="chip home">Home base</span>' : ""}</div>
-          <div class="hint">${s.id === d.meta.homeId ? "Distances are measured from here" : `${s.miles} mi from ${esc(homeLabel)}`}${s.task ? " · " + esc(s.task) : ""}</div></div>
+          <div class="hint">${s.id === d.meta.homeId ? "Distances are measured from here" : `${s.miles} mi from ${esc(homeLabel)}`}${s.task ? " · " + esc(s.task) : ""}${hasQ(s) ? " · ❓ " + Q_LABEL[s.q.type] : ""} · ${unlockMode(s) === "none" ? "honor system" : (typeof s.radius === "number" ? fmtRadius(s.radius) : "default area") + (unlockMode(s) === "code" ? " or code word" : "")}</div></div>
         <div class="sr-btns">
           <button class="iconbtn" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(s.name)} up">↑</button>
           <button class="linkbtn" data-sedit="${i}">Edit</button>
@@ -3917,7 +4303,10 @@
                 created: d.isNew ? TS() : (old && old.created) || TS(), updated: TS()
             });
             const stops = {};
-            d.stops.forEach((s, i) => stops[s.id] = clean({ name: s.name, about: s.about || "", task: s.task || "", lat: s.lat, lng: s.lng, miles: s.miles, points: s.points, order: i }));
+            d.stops.forEach((s, i) => stops[s.id] = clean({
+                name: s.name, about: s.about || "", task: s.task || "", lat: s.lat, lng: s.lng, miles: s.miles, points: s.points, order: i,
+                radius: s.radius, verify: s.verify, code: s.code, q: s.q, photo: s.photo
+            }));
             btn.disabled = true; btn.textContent = "Saving…";
             try {
                 await db.ref().update({ ["gameMeta/" + id]: meta, ["gameStops/" + id]: stops });
@@ -3971,11 +4360,51 @@
     </div>
     <div class="hint" id="stAuto" style="margin:-8px 0 12px"></div>
     <label class="check"><input type="checkbox" id="st_home" ${isHome ? "checked" : ""}> <span>This is the home base. Distances are measured from here.</span></label>
+    <div class="ed-sect">How players unlock this stop</div>
+    <label class="field"><span>Unlock by</span><select id="st_verify">
+      <option value="gps">GPS: be nearby</option>
+      <option value="code">GPS or a code word</option>
+      <option value="none">Honor system (no check)</option>
+    </select></label>
+    <div id="st_radiusWrap">
+      <label class="field"><span>Unlock area</span><select id="st_radius">
+        <option value="">Hunt default (${fmtRadius(num(d.meta.geofence, 100))})</option>
+        <option value="30">Up close: 30 m</option>
+        <option value="75">A building: 75 m</option>
+        <option value="200">A large site: 200 m</option>
+        <option value="500">Campus or park: 500 m</option>
+        <option value="1000">Neighborhood: 1 km</option>
+        <option value="custom">Custom distance…</option>
+      </select></label>
+      <label class="field hidden" id="st_radiusCustomWrap"><span>Custom unlock distance (meters)</span><input id="st_radiusCustom" type="number" inputmode="numeric" min="10" max="5000" placeholder="e.g. 350"></label>
+      <div class="hint" style="margin:-8px 0 12px">30 m suits a statue or sign, 75 m a building, 200 m museum grounds or a plaza, 500 m a campus or park. The circle on the map shows the area; for a big place, drag the pin to its middle.</div>
+    </div>
+    <div id="st_codeWrap" class="hidden">
+      <label class="field"><span>Code word</span><input id="st_code" maxlength="40" value="${esc(s.code || "")}" placeholder="e.g. GUITAR" autocapitalize="characters" spellcheck="false"></label>
+      <div class="hint" style="margin:-8px 0 12px">Post this word somewhere at the stop, such as a sign at the registration desk. Players who type it can post even when GPS doesn't work indoors. Capital letters don't matter.</div>
+    </div>
+    <div id="st_noneNote" class="hint hidden" style="margin:-6px 0 12px">Anyone can post here from anywhere. Their photo or answer is the proof.</div>
+    <div class="ed-sect">What players do here</div>
+    <label class="field"><span>Question</span><select id="st_qtype">
+      <option value="">No question</option>
+      <option value="mc">Multiple choice</option>
+      <option value="tf">True or false</option>
+      <option value="match">Matching</option>
+      <option value="short">Short answer</option>
+    </select></label>
+    <div id="st_qBody"></div>
+    <label class="field"><span>Photo</span><select id="st_photo">
+      <option value="required">Required</option>
+      <option value="optional">Optional, after the question</option>
+      <option value="none">Not used (question only)</option>
+    </select></label>
+    <div class="hint" id="st_photoHint" style="margin:-8px 0 12px">With a question, players answer it first. That unlocks the photo step.</div>
     <div class="err" id="stErr"></div>
     <div class="stack"><button class="btn" id="stSave">${isNewStop ? "Add stop" : "Save stop"}</button><button class="btn ghost" id="stCancel">Cancel</button></div>`;
             $("#sheet").classList.remove("hidden"); $("#sheetPanel").scrollTop = 0;
 
             const home = d.stops.find(x => x.id === d.meta.homeId);
+            let drawRadius = () => { };   // set once the map exists
             const updAuto = () => {
                 const homeNow = $("#st_home").checked ? null : (home && home.id !== s.id ? home : null);
                 $("#stCoords").textContent = s.lat != null ? `Pin at ${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}` : "No pin yet";
@@ -3988,6 +4417,7 @@
                 $("#stAuto").textContent = $("#st_home").checked ? "The home base counts as 0 miles."
                     : homeNow ? "Leave these blank to use the straight-line distance and the hunt's points per mile."
                         : "Once the hunt has a home base, distances and points fill in automatically.";
+                drawRadius();
             };
             // Open the map on this stop, the home base or another stop. For a brand-new hunt
             // with no stops yet, open on the whole country and then move to where you are.
@@ -3995,6 +4425,120 @@
             const sm = L.map("stopMap", { zoomControl: true, maxZoom: 22 });
             if (ref) sm.setView(ref, s.lat != null ? 17 : 15); else sm.setView([39.5, -98.35], 4);
             addBaseLayers(sm, $("#stopMap"));
+            // ---- unlock area: a circle on the map that follows the pin ----
+            const DEF_R = num(d.meta.geofence, 100), PRESETS = [30, 75, 200, 500, 1000];
+            let radCircle = null;
+            const radiusValue = () => {
+                const v = $("#st_radius").value;
+                if (v === "") return DEF_R;
+                if (v === "custom") { const c = parseFloat($("#st_radiusCustom").value); return isFinite(c) && c >= 10 ? Math.min(5000, c) : DEF_R; }
+                return +v;
+            };
+            drawRadius = () => {
+                const mode = $("#st_verify").value;
+                if (radCircle) { sm.removeLayer(radCircle); radCircle = null; }
+                if (s.lat == null || mode === "none") return;
+                radCircle = L.circle([s.lat, s.lng], { radius: radiusValue(), color: "#1f8a84", weight: 1.5, fillOpacity: .1, dashArray: mode === "code" ? "5 5" : null, interactive: false }).addTo(sm);
+            };
+            const syncUnlock = () => {
+                const mode = $("#st_verify").value;
+                $("#st_radiusWrap").classList.toggle("hidden", mode === "none");
+                $("#st_codeWrap").classList.toggle("hidden", mode !== "code");
+                $("#st_noneNote").classList.toggle("hidden", mode !== "none");
+                $("#st_radiusCustomWrap").classList.toggle("hidden", $("#st_radius").value !== "custom");
+                drawRadius();
+            };
+            $("#st_verify").value = unlockMode(s);
+            if (typeof s.radius === "number") {
+                if (PRESETS.includes(s.radius)) $("#st_radius").value = String(s.radius);
+                else { $("#st_radius").value = "custom"; $("#st_radiusCustom").value = s.radius; }
+            }
+            $("#st_verify").onchange = syncUnlock;
+            $("#st_radius").onchange = syncUnlock;
+            $("#st_radiusCustom").oninput = drawRadius;
+            syncUnlock();
+            // ---- question builder ----
+            const qState = hasQ(s) ? JSON.parse(JSON.stringify(s.q)) : { type: "" };
+            const readQ = () => {   // copy what's typed in the question form into qState
+                const t = qState.type; if (!t) return;
+                const pr = $("#st_qPrompt"); if (pr) qState.prompt = pr.value;
+                const must = $("#st_must"); if (must) qState.must = must.checked;
+                if (t === "mc") { qState.options = $$("#st_qBody .st-opt").map(i => i.value); qState.answer = $$('#st_qBody input[name="st_correct"]').findIndex(x => x.checked); }
+                if (t === "tf") { const r = $('#st_qBody input[name="st_tf"]:checked'); qState.answer = r ? r.value === "true" : undefined; }
+                if (t === "match") { const R = $$("#st_qBody .st-mr").map(i => i.value); qState.pairs = $$("#st_qBody .st-ml").map((l, i) => [l.value, R[i] || ""]); }
+                if (t === "short") qState.acceptText = $("#st_accept").value;
+            };
+            const renderQBody = () => {
+                const t = qState.type, box = $("#st_qBody");
+                $("#st_photo").disabled = !t;
+                $("#st_photoHint").classList.toggle("hidden", !t);
+                if (!t) { $("#st_photo").value = "required"; box.innerHTML = ""; return; }
+                let body = `<label class="field"><span>The question</span><textarea id="st_qPrompt" rows="2" maxlength="300" placeholder="${t === "tf" ? "e.g. The Ryman was first built as a church." : t === "match" ? "e.g. Match each president to his home." : "e.g. What year did the Ryman open?"}">${esc(qState.prompt || "")}</textarea></label>`;
+                if (t === "mc") {
+                    const opts = qState.options && qState.options.length >= 2 ? qState.options : ["", "", ""];
+                    body += `<div class="q-edit-label">Choices <small>(tap the circle beside the correct one)</small></div>` + opts.map((o, i) =>
+                        `<div class="q-row"><input type="radio" name="st_correct" ${qState.answer === i ? "checked" : ""} aria-label="Mark choice ${i + 1} correct"><input class="st-opt" maxlength="120" value="${esc(o)}" placeholder="Choice ${i + 1}">${opts.length > 2 ? `<button type="button" class="q-x" data-qdel="${i}" aria-label="Remove choice ${i + 1}">×</button>` : ""}</div>`).join("") +
+                        (opts.length < 6 ? `<button type="button" class="linkbtn" id="st_qAdd">+ Add a choice</button>` : "");
+                }
+                if (t === "tf") body += `<div class="q-edit-label">The correct answer</div><div class="q-row">
+                        <label class="check" style="margin:0"><input type="radio" name="st_tf" value="true" ${qState.answer === true ? "checked" : ""}> <span>True</span></label>
+                        <label class="check" style="margin:0 0 0 22px"><input type="radio" name="st_tf" value="false" ${qState.answer === false ? "checked" : ""}> <span>False</span></label></div>`;
+                if (t === "match") {
+                    const pairs = qState.pairs && qState.pairs.length >= 2 ? qState.pairs : [["", ""], ["", ""], ["", ""]];
+                    body += `<div class="q-edit-label">Pairs <small>(players see the right side mixed up)</small></div>` + pairs.map((pr, i) =>
+                        `<div class="q-row"><input class="st-ml" maxlength="80" value="${esc(pr[0])}" placeholder="Item ${i + 1}"><span class="q-arrow">→</span><input class="st-mr" maxlength="80" value="${esc(pr[1])}" placeholder="Its match">${pairs.length > 2 ? `<button type="button" class="q-x" data-qdel="${i}" aria-label="Remove pair ${i + 1}">×</button>` : ""}</div>`).join("") +
+                        (pairs.length < 6 ? `<button type="button" class="linkbtn" id="st_qAdd">+ Add a pair</button>` : "");
+                }
+                if (t === "short") body += `<label class="field"><span>Accepted answers (optional)</span><input id="st_accept" maxlength="300" value="${esc(qState.acceptText != null ? qState.acceptText : (qState.accept || []).join(", "))}" placeholder="e.g. 1892, eighteen ninety-two">
+                        <div class="hint">Separate answers with commas. Capitals and extra spaces don't matter. Leave this blank to accept any answer, such as a reflection.</div></label>`;
+                body += `<label class="check" style="margin-top:6px"><input type="checkbox" id="st_must" ${qState.must !== false ? "checked" : ""}> <span>Players must get it right before moving on${t === "short" ? " (only when accepted answers are listed)" : ""}. If unchecked, any answer counts.</span></label>`;
+                box.innerHTML = body;
+                const add = $("#st_qAdd");
+                if (add) add.onclick = () => { readQ(); if (t === "mc") qState.options = (qState.options || []).concat(""); else qState.pairs = (qState.pairs || []).concat([["", ""]]); renderQBody(); };
+                $$("#st_qBody [data-qdel]").forEach(b => b.onclick = () => {
+                    readQ(); const i = +b.dataset.qdel;
+                    if (t === "mc") { qState.options.splice(i, 1); if (qState.answer === i) qState.answer = -1; else if (qState.answer > i) qState.answer--; }
+                    else qState.pairs.splice(i, 1);
+                    renderQBody();
+                });
+            };
+            const buildQ = () => {   // the finished question to save, or an error message
+                readQ();
+                const t = qState.type; if (!t) return { q: undefined };
+                const prompt = String(qState.prompt || "").trim();
+                if (!prompt) return { error: "Write the question, or set Question to No question." };
+                const must = !!qState.must;
+                if (t === "mc") {
+                    const kept = []; let ans = -1;
+                    (qState.options || []).forEach((o, i) => { const v = String(o).trim(); if (v) { if (i === qState.answer) ans = kept.length; kept.push(v); } });
+                    if (kept.length < 2) return { error: "Give the question at least two choices." };
+                    if (ans < 0) return { error: "Mark the correct choice by tapping the circle beside it." };
+                    return { q: { type: t, prompt, options: kept, answer: ans, must } };
+                }
+                if (t === "tf") {
+                    if (typeof qState.answer !== "boolean") return { error: "Choose whether the statement is true or false." };
+                    return { q: { type: t, prompt, answer: qState.answer, must } };
+                }
+                if (t === "match") {
+                    const pairs = (qState.pairs || []).map(x => [String(x[0]).trim(), String(x[1]).trim()]).filter(x => x[0] || x[1]);
+                    if (pairs.some(x => !x[0] || !x[1])) return { error: "Fill in both sides of each pair, or remove the incomplete ones." };
+                    if (pairs.length < 2) return { error: "Give the matching question at least two pairs." };
+                    return { q: { type: t, prompt, pairs, must } };
+                }
+                const accept = String(qState.acceptText != null ? qState.acceptText : (qState.accept || []).join(",")).split(",").map(normAnswer).filter(Boolean);
+                const q = { type: "short", prompt, must: must && accept.length > 0 };
+                if (accept.length) q.accept = accept;
+                return { q };
+            };
+            $("#st_qtype").value = qState.type || "";
+            $("#st_photo").value = s.photo === "optional" || s.photo === "none" ? s.photo : "required";
+            $("#st_qtype").onchange = () => {
+                readQ();
+                const t = $("#st_qtype").value;
+                if (t !== qState.type) { qState.type = t; qState.answer = undefined; }
+                renderQBody();
+            };
+            renderQBody();
             // the hunt's other stops, for reference
             d.stops.forEach(o => {
                 if (o.id === s.id || typeof o.lat !== "number") return;
@@ -4085,7 +4629,15 @@
                 const name = $("#st_name").value.trim();
                 if (!name) return err("Give the stop a name.");
                 if (s.lat == null) return err("Place the stop on the map first.");
+                const mode = $("#st_verify").value, code = $("#st_code").value.trim();
+                if (mode === "code" && !normAnswer(code)) return err("Type the code word players will look for, or choose another way to unlock.");
+                const qr = buildQ(); if (qr.error) return err(qr.error);
                 s.name = name; s.about = $("#st_about").value.trim(); s.task = $("#st_task").value.trim();
+                s.verify = mode === "gps" ? undefined : mode;
+                s.code = mode === "code" ? code : undefined;
+                s.radius = mode === "none" || $("#st_radius").value === "" ? undefined : Math.round(radiusValue());
+                s.q = qr.q;
+                s.photo = qr.q && $("#st_photo").value !== "required" ? $("#st_photo").value : undefined;
                 const mi = parseFloat($("#st_miles").value); s.miles = isFinite(mi) && mi >= 0 ? +mi.toFixed(2) : undefined;
                 const pt = parseInt($("#st_points").value, 10); s.points = isFinite(pt) && pt >= 0 ? pt : undefined;
                 if ($("#st_home").checked) d.meta.homeId = s.id;
@@ -4107,7 +4659,7 @@
             const read = p => parts(p).reduce((o, k) => (o && typeof o === "object") ? o[k] : undefined, tree);
             const clone = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
             const fill = v => (v && typeof v === "object")
-                ? (v[".sv"] === "timestamp" ? Date.now() : Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, fill(x)])))
+                ? (Array.isArray(v) ? v.map(fill) : v[".sv"] === "timestamp" ? Date.now() : Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, fill(x)])))
                 : v;
             const prune = ks => {   // remove empty parents, like Firebase does
                 for (let n = ks.length - 1; n > 0; n--) {
