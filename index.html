@@ -3277,7 +3277,8 @@
             // Find as many / Picture Charades
             counted: new Set(), myFinds: 0, myByItem: new Map(),
             guesses: {}, sets: [], setByPost: new Map(), mySets: 0, myGuessed: 0,
-            revealed: new Set()                  // charades sets an organizer chose to peek at on this phone
+            revealed: new Set(),                 // charades sets an organizer chose to peek at on this phone
+            access: new Set()                    // hunts with a join code that this player has joined
         };
         const thumbCache = new Map();
         let pending = null, sheetCleanup = null, signingUp = false, signUpMode = false;
@@ -3329,6 +3330,9 @@
         const clampInt = (v, a, b, d) => Math.min(b, Math.max(a, Math.round(num(typeof v === "string" ? parseFloat(v) : v, d))));
         const maxFinds = (m = state.meta) => clampInt(m && m.maxFinds, 0, 100000, 0);   // 0 = no limit
         const GUESS_TRIES = 3;
+        // Join codes: letters and numbers only, compared in capitals
+        const normCode = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const randomCode = () => Array.from({ length: 6 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
         function chSet(m = state.meta) {   // Picture Charades settings, with defaults
             m = m || {};
             return {
@@ -3472,6 +3476,9 @@
                     const wasPlaying = screen === "screen-main";
                     closeGame();
                     if (wasPlaying) { toast("That hunt was deleted."); showPicker(); }
+                } else if (m.locked && !state.spectator && !state.access.has(state.gameId)) {
+                    const gid = state.gameId, wasPlaying = screen === "screen-main";
+                    closeGame(); if (wasPlaying) { showPicker(); openGame(gid); }   // a join code was just added
                 } else {
                     state.meta = m; restock(); recompute();
                     if (screen === "screen-main") render();
@@ -3583,13 +3590,13 @@
         function showPicker() { show("screen-picker"); renderAuthBrand(); renderPicker(); }
         function renderPicker() {
             const games = Object.entries(state.gamesMeta).map(([id, m]) => ({ ...m, id }))
-                .filter(g => g.status !== "closed" || canEdit(g))
+                .filter(g => (g.status !== "closed" && !g.hidden) || canEdit(g))
                 .sort((a, b) => num(b.created, 0) - num(a.created, 0));
             $("#pickList").innerHTML = games.length ? games.map(g => `
     <button class="game-card" data-play="${esc(g.id)}">
       <h3>${nameHTML(g.name1, g.name2)}</h3>
       ${g.tagline ? `<p>${esc(g.tagline)}</p>` : ""}
-      <p style="margin:6px 0 0"><span class="chip kind">${KINDS[kindOf(g)].label}</span></p>
+      <p style="margin:6px 0 0"><span class="chip kind">${KINDS[kindOf(g)].label}</span>${g.locked ? ' <span class="chip kind">🔒 Join code</span>' : ""}${g.hidden ? ' <span class="chip kind">Hidden</span>' : ""}</p>
       <div class="go">${g.status === "closed" ? '<span class="chip closed">Closed</span>' : "<span></span>"}<span>Play ›</span></div>
     </button>`).join("")
                 : `<div class="empty small">No hunts are open right now.${state.isOrg ? " Make one in Organizer tools." : " Check back soon."}</div>`;
@@ -3606,7 +3613,59 @@
             state.gameId = null; state.meta = null; state.rawStops = {}; state.posts = []; state.guesses = {};
             restock(); recompute();
         }
-        function openGame(id) {
+        // A hunt with a join code opens only for players who've joined it (organizers join their own automatically).
+        async function hasAccess(id) {
+            const m = state.gamesMeta[id];
+            if (!m || !m.locked || state.spectator || state.access.has(id)) return true;
+            try {
+                if (canEdit(m)) {
+                    const code = (await readWithRetry("gameCodes/" + id)).val();
+                    if (code) await db.ref(`gameMembers/${id}/${uid()}`).set(code);
+                    state.access.add(id); return true;
+                }
+                if ((await readWithRetry(`gameMembers/${id}/${uid()}`)).exists()) { state.access.add(id); return true; }
+            } catch { }
+            return false;
+        }
+        async function openGame(id) {
+            if (!(await hasAccess(id))) {
+                if (state.gameId) closeGame();
+                if (screen !== "screen-picker") showPicker();
+                openJoin(id);
+                return;
+            }
+            enterGame(id);
+        }
+        function openJoin(id) {
+            const m = state.gamesMeta[id]; if (!m) return;
+            $("#sheetPanel").innerHTML = `<div class="grab"></div><h2>${nameHTML(m.name1, m.name2)}</h2>
+    <p class="hint" style="font-size:14px">This hunt needs a join code. Your organizer has it, and you only need to type it once.</p>
+    <form id="joinForm"><label class="field"><span>Join code</span><input id="joinIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30"></label>
+    <div class="err" id="joinErr"></div>
+    <div class="stack"><button class="btn" type="submit" id="joinBtn">Join the hunt</button><button class="btn ghost" type="button" id="joinCancel">Cancel</button></div></form>`;
+            $("#sheet").classList.remove("hidden"); $("#sheetPanel").scrollTop = 0;
+            setTimeout(() => { const i = $("#joinIn"); if (i) i.focus(); }, 150);
+            $("#joinCancel").onclick = closeSheet;
+            $("#joinForm").onsubmit = async e => {
+                e.preventDefault();
+                const code = normCode($("#joinIn").value), errEl = $("#joinErr"), btn = $("#joinBtn");
+                errEl.textContent = "";
+                if (!code) { errEl.textContent = "Type the join code."; return; }
+                btn.disabled = true;
+                try {
+                    // the database checks the code; the demo has no database rules, so it checks here
+                    if (DEMO && code !== normCode(firebase._read("gameCodes/" + id))) throw new Error("PERMISSION_DENIED");
+                    await db.ref(`gameMembers/${id}/${uid()}`).set(code);
+                    state.access.add(id); closeSheet(); toast("You're in!"); enterGame(id);
+                } catch (err) {
+                    errEl.textContent = /permission/i.test(String(err && err.message || err))
+                        ? "That code isn't right. Check it with your organizer and try again."
+                        : "Couldn't join. Check your signal and try again.";
+                }
+                btn.disabled = false;
+            };
+        }
+        function enterGame(id) {
             detachGame();
             state.gameId = id; writeLS(LAST_KEY, id);
             state.meta = state.gamesMeta[id]; state.rawStops = {}; state.posts = []; state.confirmRm = null;
@@ -4745,6 +4804,7 @@
         <span class="chip ${g.status === "closed" ? "closed" : "open"}">${g.status === "closed" ? "Closed" : "Open"}</span></div>
       <div class="rc-link" id="link-${esc(g.id)}">${esc(gameLink(g.id))}</div>
       ${g.public ? `<div class="rc-link" style="margin-top:-8px"><b>Public page:</b> ${esc(watchLink(g.id))}</div>` : ""}
+      ${g.locked || g.hidden ? `<div class="rc-link" style="margin-top:-8px">${g.locked ? `<b>🔒 Join code:</b> <span data-jcode="${esc(g.id)}">…</span>` : ""}${g.locked && g.hidden ? " · " : ""}${g.hidden ? "<b>Hidden</b> from the hunt list" : ""}</div>` : ""}
       <div class="btn-row">
         <button class="btn small" data-edit="${esc(g.id)}">Edit</button>
         <button class="btn small ghost" data-dup="${esc(g.id)}">Duplicate</button>
@@ -4772,6 +4832,8 @@
             $$("#orgBody [data-edit]").forEach(b => b.onclick = () => openEditor(b.dataset.edit));
             $$("#orgBody [data-dup]").forEach(b => b.onclick = () => openEditor(b.dataset.dup, true));
             $$("#orgBody [data-play]").forEach(b => b.onclick = () => openGame(b.dataset.play));
+            $$("#orgBody [data-jcode]").forEach(el => db.ref("gameCodes/" + el.dataset.jcode).once("value")
+                .then(c => { el.textContent = c.val() || "not set (edit the hunt to set one)"; }).catch(() => { el.textContent = "couldn't load"; }));
             $$("#orgBody [data-share]").forEach(b => b.onclick = () => shareHunt(b.dataset.share));
             $$("#orgBody [data-copy]").forEach(b => b.onclick = async () => {
                 const link = gameLink(b.dataset.copy);
@@ -4836,7 +4898,10 @@
                     meta: { kind: "stops", name1: "", name2: "Hunt", tagline: "", homeLabel: "home base", geofence: 100, ppm: 10, status: "open", homeId: null }
                 };
             }
-            d.confirmDel = false; d.confirmStop = null;
+            d.confirmDel = false; d.confirmStop = null; d.code = "";
+            if (id && state.gamesMeta[id] && state.gamesMeta[id].locked) {
+                try { d.code = (await db.ref("gameCodes/" + id).once("value")).val() || ""; } catch { }
+            }
             state.draft = d;
             show("screen-edit");
             renderEditor();
@@ -4873,6 +4938,13 @@
         <option value="open">Open: players can post</option><option value="closed">Closed: players can look but not post</option></select></label>
       <label class="check" style="margin:14px 0 0"><input type="checkbox" id="ed_public" ${m.public ? "checked" : ""}>
         <span><b>Public map and feed.</b> Anyone with the public link can see the map, photos, captions, usernames and leaderboard without signing in. Players are told when they post.</span></label>
+      <label class="check" style="margin:14px 0 0"><input type="checkbox" id="ed_hidden" ${m.hidden ? "checked" : ""}>
+        <span><b>Hide from the hunt list.</b> Players can still open it with its link. You'll still see it here in Organizer tools.</span></label>
+      <label class="check" style="margin:14px 0 0"><input type="checkbox" id="ed_locked" ${m.locked ? "checked" : ""}>
+        <span><b>Require a join code.</b> Players type the code once to join. Only players who've joined can see the hunt's posts, map and leaderboard, or post. Leave it off to let anyone play.</span></label>
+      <div id="ed_codeWrap" class="${m.locked ? "" : "hidden"}" style="margin-top:12px"><label class="field" style="margin:0"><span>Join code</span>
+        <input id="ed_code" maxlength="20" value="${esc(d.code || "")}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. SITE27">
+        <div class="hint">3 to 20 letters or numbers. Capitals don't matter. Changing the code later doesn't remove players who already joined.</div></label></div>
     </div>
     ${kind === "collect" ? `<div class="sect">Scoring</div><div class="card">
       <label class="field" style="margin:0"><span>Most finds that count per player</span><input id="ed_max" type="number" inputmode="numeric" min="0" max="100000" value="${maxFinds(m) || ""}" placeholder="No limit">
@@ -4918,6 +4990,13 @@
             $("#ed_home").oninput = e => { m.homeLabel = e.target.value; };
             $("#ed_status").onchange = e => { m.status = e.target.value; };
             $("#ed_public").onchange = e => { m.public = e.target.checked; };
+            $("#ed_hidden").onchange = e => { m.hidden = e.target.checked; };
+            $("#ed_locked").onchange = e => {
+                m.locked = e.target.checked;
+                $("#ed_codeWrap").classList.toggle("hidden", !m.locked);
+                if (m.locked && !normCode(d.code)) { d.code = randomCode(); $("#ed_code").value = d.code; }
+            };
+            $("#ed_code").oninput = e => { d.code = e.target.value; };
             $("#ed_add").onclick = () => {
                 if (kind === "stops") return openStopEditor(null);
                 d.stops.push({ id: newId("t"), name: "", points: kind === "collect" ? 10 : undefined });
@@ -5010,7 +5089,7 @@
             if ($("#edDelNo")) $("#edDelNo").onclick = () => { d.confirmDel = false; renderDanger(); };
             if ($("#edDelYes")) $("#edDelYes").onclick = async () => {
                 try {
-                    await db.ref().update({ ["gameMeta/" + d.id]: null, ["gameStops/" + d.id]: null, ["games/" + d.id]: null });
+                    await db.ref().update({ ["gameMeta/" + d.id]: null, ["gameStops/" + d.id]: null, ["games/" + d.id]: null, ["gameCodes/" + d.id]: null, ["gameMembers/" + d.id]: null });
                     if (readLS(LAST_KEY) === d.id) { try { localStorage.removeItem(LAST_KEY); } catch { } }
                     state.draft = null; toast("Hunt deleted"); openOrg();
                 } catch (err) { $("#editErr").textContent = "Couldn't delete it: " + err.message; }
@@ -5025,6 +5104,7 @@
             if (!String(m.name1 || "").trim()) return fail("Give the hunt a name.");
             if (!/^[a-z0-9-]{1,40}$/.test(id)) return fail("The link name can use lowercase letters, numbers and dashes.");
             if (d.isNew && state.gamesMeta[id]) return fail("Another hunt already uses that link name. Try a different one.");
+            if (m.locked && !/^[A-Z0-9]{3,20}$/.test(normCode(d.code))) return fail("Give the join code 3 to 20 letters or numbers, or turn off the join code.");
             if (kindOf(m) !== "stops") return saveItemsHunt(d, id, fail, btn);
             if (!d.stops.length) return fail("Add at least one stop.");
             const geo = num(m.geofence, NaN), ppm = num(m.ppm, NaN);
@@ -5035,7 +5115,7 @@
             const meta = clean({
                 name1: m.name1.trim(), name2: (m.name2 || "").trim(), tagline: (m.tagline || "").trim(),
                 homeLabel: (m.homeLabel || "").trim() || "home base", geofence: Math.round(geo), ppm,
-                status: m.status === "closed" ? "closed" : "open", homeId, public: !!m.public,
+                status: m.status === "closed" ? "closed" : "open", homeId, public: !!m.public, hidden: !!m.hidden, locked: !!m.locked,
                 owner: d.isNew ? uid() : (old && old.owner) || uid(),
                 created: d.isNew ? TS() : (old && old.created) || TS(), updated: TS()
             });
@@ -5046,7 +5126,7 @@
             }));
             btn.disabled = true; btn.textContent = "Saving…";
             try {
-                await db.ref().update({ ["gameMeta/" + id]: meta, ["gameStops/" + id]: stops });
+                await db.ref().update({ ["gameMeta/" + id]: meta, ["gameStops/" + id]: stops, ["gameCodes/" + id]: m.locked ? normCode(d.code) : null });
                 if (homeId !== m.homeId) toast(`Saved. ${d.stops[0].name} is the home base.`, 3500); else toast(d.duplicateOf ? "Copy saved. It has its own link to share with players." : "Hunt saved", 3500);
                 state.draft = null; openOrg();
             } catch (err) {
@@ -5068,7 +5148,7 @@
             const meta = clean({
                 kind, name1: m.name1.trim(), name2: (m.name2 || "").trim(), tagline: (m.tagline || "").trim(),
                 homeLabel: "home base", geofence: 100, ppm: 10,
-                status: m.status === "closed" ? "closed" : "open", public: !!m.public,
+                status: m.status === "closed" ? "closed" : "open", public: !!m.public, hidden: !!m.hidden, locked: !!m.locked,
                 owner: d.isNew ? uid() : (old && old.owner) || uid(),
                 created: d.isNew ? TS() : (old && old.created) || TS(), updated: TS(),
                 ...(collect ? { maxFinds: maxFinds(m) || undefined } : {
@@ -5085,7 +5165,7 @@
             }));
             btn.disabled = true; btn.textContent = "Saving…";
             try {
-                await db.ref().update({ ["gameMeta/" + id]: meta, ["gameStops/" + id]: stops });
+                await db.ref().update({ ["gameMeta/" + id]: meta, ["gameStops/" + id]: stops, ["gameCodes/" + id]: m.locked ? normCode(d.code) : null });
                 toast(d.duplicateOf ? "Copy saved. It has its own link to share with players." : "Hunt saved", 3500);
                 state.draft = null; openOrg();
             } catch (err) {
