@@ -2648,6 +2648,264 @@
             left: 10px;
             max-width: none
         }
+        /* ---------- hunt types: Find as many, Picture Charades ---------- */
+        .chip.kind {
+            background: #eef0f7;
+            color: var(--ink2)
+        }
+
+        .kind-pick {
+            display: grid;
+            gap: 8px;
+            margin: 0 0 16px
+        }
+
+        .kind-pick button {
+            text-align: left;
+            background: #fffdf8;
+            border: 1.5px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font: inherit;
+            color: var(--ink);
+            cursor: pointer
+        }
+
+        .kind-pick button b {
+            display: block;
+            font-size: 15px
+        }
+
+        .kind-pick button small {
+            color: var(--muted);
+            font-size: 12.5px
+        }
+
+        .kind-pick button.on {
+            border-color: var(--teal);
+            background: var(--teal-bg);
+            box-shadow: 0 0 0 1px var(--teal)
+        }
+
+        .item-row {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-bottom: 8px
+        }
+
+        .item-row .ir-top {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .item-row input {
+            width: 100%;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            background: #fffdf8;
+            font-size: 16px
+        }
+
+        .item-row input:focus {
+            border-color: var(--teal);
+            outline: none
+        }
+
+        .item-row .ir-pts {
+            width: 84px;
+            flex: none
+        }
+
+        .item-row .ir-sub {
+            margin-top: 8px;
+            font-size: 14px
+        }
+
+        .item-row .ir-sub input {
+            font-size: 14px;
+            padding: 8px 12px
+        }
+
+        .topic-card {
+            background: var(--card);
+            border: 2px solid var(--teal);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(31, 138, 132, .12)
+        }
+
+        .topic-card .tc-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: var(--teal)
+        }
+
+        .topic-card .tc-topic {
+            font-family: Rye, serif;
+            font-size: 26px;
+            line-height: 1.15;
+            margin: 6px 0 4px;
+            color: var(--ink)
+        }
+
+        .topic-card .tc-pick {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px
+        }
+
+        .slots {
+            display: grid;
+            gap: 8px;
+            margin: 14px 0 12px
+        }
+
+        .slot {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            background: #f6f1e6 center/cover no-repeat;
+            border: 1.5px dashed #d9ccb2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+            color: #b6a684;
+            cursor: default
+        }
+
+        .slot.filled {
+            border: 0;
+            cursor: pointer
+        }
+
+        .slot .n {
+            position: absolute;
+            left: 6px;
+            top: 6px;
+            background: rgba(29, 34, 53, .75);
+            color: #fff;
+            font-size: 12px;
+            border-radius: 99px;
+            min-width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px
+        }
+
+        .slot-tools {
+            display: grid;
+            gap: 8px;
+            margin: -6px 0 10px;
+            text-align: center;
+            font-size: 12.5px
+        }
+
+        .set-ph {
+            display: grid;
+            gap: 3px;
+            background: #efe8d9
+        }
+
+        .set-ph .ph {
+            aspect-ratio: 1;
+            position: relative
+        }
+
+        .set-ph .ph .n {
+            position: absolute;
+            left: 6px;
+            top: 6px;
+            background: rgba(29, 34, 53, .75);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            border-radius: 99px;
+            min-width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px
+        }
+
+        .set-ph .ph.empty-slot {
+            background: #f6f1e6;
+            cursor: default
+        }
+
+        .guess {
+            padding: 12px 14px;
+            border-top: 1px solid var(--line);
+            background: #fbfaf6
+        }
+
+        .guess form {
+            display: flex;
+            gap: 8px
+        }
+
+        .guess input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            font-size: 16px
+        }
+
+        .guess input:focus {
+            border-color: var(--teal);
+            outline: none
+        }
+
+        .guess .btn {
+            width: auto
+        }
+
+        .guess .g-note {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 6px
+        }
+
+        .guess .g-ok {
+            color: var(--teal);
+            font-weight: 700
+        }
+
+        .post .caps {
+            padding: 10px 14px 12px;
+            font-size: 14px
+        }
+
+        .post .caps div+div {
+            margin-top: 3px
+        }
+
+        .post .caps b {
+            color: var(--muted);
+            font-weight: 700;
+            margin-right: 4px
+        }
+
+        .find-count {
+            font-size: 13px;
+            color: var(--teal);
+            font-weight: 700
+        }
     </style>
 
     <!-- ============ SETUP NEEDED ============ -->
@@ -2749,8 +3007,8 @@
             <section id="tab-map" class="tab hidden">
                 <div id="map"></div>
                 <div class="map-legend">
-                    <div><i style="background:var(--coral)"></i>Stop to find</div>
-                    <div><i style="background:var(--teal)"></i>You found it</div>
+                    <div id="legendStop"><i style="background:var(--coral)"></i>Stop to find</div>
+                    <div id="legendFound"><i style="background:var(--teal)"></i>You found it</div>
                     <div id="legendPosts"><i style="background:#888;border:2px solid #fff;box-shadow:0 0 0 1px #aaa"></i>Player posts
                     </div>
                 </div>
@@ -3015,7 +3273,11 @@
             board: [], myPts: 0, myRank: null, myFound: new Map(), confirmRm: null,
             draft: null,
             practice: false, practicePosts: [],  // practice mode: posts kept only on this phone
-            codeOK: new Set()                    // stops unlocked with their code word this visit
+            codeOK: new Set(),                   // stops unlocked with their code word this visit
+            // Find as many / Picture Charades
+            counted: new Set(), myFinds: 0, myByItem: new Map(),
+            guesses: {}, sets: [], setByPost: new Map(), mySets: 0, myGuessed: 0,
+            revealed: new Set()                  // charades sets an organizer chose to peek at on this phone
         };
         const thumbCache = new Map();
         let pending = null, sheetCleanup = null, signingUp = false, signUpMode = false;
@@ -3049,6 +3311,52 @@
             .replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
         const isOpen = () => !!state.meta && state.meta.status !== "closed";
         const canEdit = m => !!m && (state.isOwner || (state.isOrg && m.owner === uid()));
+
+        // ---------------- hunt types ----------------
+        //   "stops"    = scavenger hunt: go to the organizer's stops (the original game)
+        //   "collect"  = Find as many: photograph as many of something as you can (birds, trucks…)
+        //   "charades" = Picture Charades: act out a topic in a set number of photos; others guess it
+        // A hunt's things to find and its charades topics are saved where stops are (gameStops),
+        // and each post's locId names the stop, thing or topic it belongs to.
+        const KINDS = {
+            stops: { label: "Scavenger hunt", blurb: "Players go to the stops you set and post a photo at each one.", items: "Stops", item: "stop", accent: "Hunt" },
+            collect: { label: "Find as many", blurb: "Players photograph as many of something as they can, such as birds or trucks.", items: "Things to find", item: "thing to find", accent: "Count" },
+            charades: { label: "Picture Charades", blurb: "Each player acts out a topic in a set number of photos. Others guess it.", items: "Topics", item: "topic", accent: "Charades" }
+        };
+        const kindOf = m => (m && KINDS[m.kind]) ? m.kind : "stops";
+        const gameKind = () => kindOf(state.meta);
+        const isStops = () => gameKind() === "stops";
+        const clampInt = (v, a, b, d) => Math.min(b, Math.max(a, Math.round(num(typeof v === "string" ? parseFloat(v) : v, d))));
+        const maxFinds = (m = state.meta) => clampInt(m && m.maxFinds, 0, 100000, 0);   // 0 = no limit
+        const GUESS_TRIES = 3;
+        function chSet(m = state.meta) {   // Picture Charades settings, with defaults
+            m = m || {};
+            return {
+                n: clampInt(m.photosPerSet, 2, 10, 3), deal: m.deal === "choose" ? "choose" : "random",
+                sets: clampInt(m.setsMax, 1, 50, 1), guess: m.guessing !== false,
+                setPts: clampInt(m.setPts, 0, 10000, 30), guessPts: clampInt(m.guessPts, 0, 10000, 10), actorPts: clampInt(m.actorPts, 0, 10000, 5)
+            };
+        }
+        function hashStr(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; }
+        const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
+        // Guesses are compared loosely: capitals, punctuation, "and"/"&", a leading "the" or "a",
+        // spaces and one or two typos don't matter.
+        function lev(a, b) {
+            const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+            let prev = Array.from({ length: n + 1 }, (_, j) => j);
+            for (let i = 1; i <= m; i++) {
+                const cur = [i];
+                for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                prev = cur;
+            }
+            return prev[n];
+        }
+        const guessKey = v => normAnswer(String(v || "").replace(/&/g, " and ")).replace(/^(the|a|an) /, "").replace(/[' ]/g, "");
+        function guessMatches(text, topic) {
+            const g = guessKey(text); if (!g) return false;
+            const answers = [topic.name].concat(String(topic.alt || "").split(",")).map(guessKey).filter(Boolean);
+            return answers.some(a => a === g || lev(a, g) <= (a.length >= 14 ? 2 : a.length >= 6 ? 1 : 0));
+        }
 
         function updateRole() {
             const email = (state.user && state.user.email || "").toLowerCase();
@@ -3281,6 +3589,7 @@
     <button class="game-card" data-play="${esc(g.id)}">
       <h3>${nameHTML(g.name1, g.name2)}</h3>
       ${g.tagline ? `<p>${esc(g.tagline)}</p>` : ""}
+      <p style="margin:6px 0 0"><span class="chip kind">${KINDS[kindOf(g)].label}</span></p>
       <div class="go">${g.status === "closed" ? '<span class="chip closed">Closed</span>' : "<span></span>"}<span>Play ›</span></div>
     </button>`).join("")
                 : `<div class="empty small">No hunts are open right now.${state.isOrg ? " Make one in Organizer tools." : " Check back soon."}</div>`;
@@ -3294,26 +3603,34 @@
         function detachGame() { gameRefs.forEach(r => r.off()); gameRefs = []; }
         function closeGame() {
             detachGame();
-            state.gameId = null; state.meta = null; state.rawStops = {}; state.posts = [];
+            state.gameId = null; state.meta = null; state.rawStops = {}; state.posts = []; state.guesses = {};
             restock(); recompute();
         }
         function openGame(id) {
             detachGame();
             state.gameId = id; writeLS(LAST_KEY, id);
             state.meta = state.gamesMeta[id]; state.rawStops = {}; state.posts = []; state.confirmRm = null;
-            state.practice = false; state.practicePosts = [];
+            state.practice = false; state.practicePosts = []; state.guesses = {};
             if (DEMO) state.sim = null;
             restock(); recompute(); mapNeedsFit = true;
             const sref = listen(() => db.ref("gameStops/" + id), s => {
                 state.rawStops = s.val() || {};
                 restock(); recompute();
                 if (DEMO && !state.sim && state.stops.length) {
-                    const h = state.stopById[state.meta && state.meta.homeId] || state.stops[0];
-                    state.sim = { lat: h.lat + 0.0002, lng: h.lng, acc: 5, ts: Date.now() };
+                    if (isStops()) {
+                        const h = state.stopById[state.meta && state.meta.homeId] || state.stops[0];
+                        state.sim = { lat: h.lat + 0.0002, lng: h.lng, acc: 5, ts: Date.now() };
+                    } else state.sim = { lat: 36.1627, lng: -86.7816, acc: 5, ts: Date.now() };   // demo: downtown Nashville
                     updateMeMarker();
                 }
                 render();
             }, "stops");
+            if (kindOf(state.meta) === "charades") {
+                gameRefs.push(listen(() => db.ref(envPath(id) + "/guesses"), s => {
+                    state.guesses = s.val() || {};
+                    recompute(); render();
+                }, "guesses"));
+            }
             const pref = listen(() => db.ref(envPath(id) + "/posts").orderByChild("ts"), snap => {
                 const arr = [];
                 snap.forEach(c => { const v = c.val(); v.id = c.key; arr.push(v); });
@@ -3430,7 +3747,7 @@
             toast("Practice mode ended. Your practice posts were cleared.", 3000);
         }
         function nearestInfo() {
-            const p = currentPos(); if (!p || !state.stops.length) return null;
+            const p = currentPos(); if (!p || !state.stops.length || !isStops()) return null;
             let best = null;
             for (const s of state.stops) { const d = distM(p, s); if (!best || d < best.d) best = { s, d }; }
             return best;
@@ -3444,6 +3761,11 @@
             if (state.gpsErr && !state.pos) { bar.classList.add("bad"); txt.textContent = state.gpsErr; return; }
             if (!state.pos) { txt.textContent = "Finding your location…"; return; }
             const n = nearestInfo(), acc = Math.round(state.pos.acc);
+            if (!isStops()) {
+                bar.classList.add(acc > 150 ? "warn" : "ok");
+                txt.textContent = `GPS ±${acc} m · each photo is pinned on the map where you take it`;
+                return;
+            }
             if (!n) { txt.textContent = "This hunt doesn't have any stops yet."; return; }
             if (acc > Math.max(stopRadius(n.s), 30)) { bar.classList.add("warn"); txt.textContent = `Weak GPS signal (±${acc} m). Step outside or away from tall buildings.`; return; }
             bar.classList.add("ok");
@@ -3463,6 +3785,10 @@
 
         // ---------------- scoring ----------------
         function recompute() {
+            state.counted = new Set(); state.sets = []; state.setByPost = new Map();
+            state.myFinds = 0; state.myByItem = new Map(); state.mySets = 0; state.myGuessed = 0;
+            if (gameKind() === "collect") return recomputeCollect();
+            if (gameKind() === "charades") return recomputeCharades();
             const by = new Map();
             for (const p of [...state.posts].reverse()) {   // oldest first
                 const s = state.stopById[p.locId]; if (!s) continue;
@@ -3493,6 +3819,8 @@
         }
 
         function renderHunt() {
+            if (gameKind() === "collect") return renderHuntCollect();
+            if (gameKind() === "charades") return renderHuntCharades();
             const p = currentPos(), found = state.myFound, open = isOpen();
             const pFound = new Map(state.practicePosts.map(x => [x.locId, x]));
             const canPost = open || state.practice;
@@ -3553,6 +3881,8 @@
         }
 
         function renderFeed() {
+            if (gameKind() === "charades") return renderFeedCharades();
+            const collect = gameKind() === "collect";
             const posts = shownPosts().filter(p => state.stopById[p.locId]).slice(0, 80);
             const mod = canEdit(state.meta);
             if (!posts.length) { $("#tab-feed").innerHTML = `<div class="wrap empty">No posts yet.<br>Be the first one out the door!</div>`; return; }
@@ -3561,8 +3891,8 @@
                 const mine = !!uid() && p.uid === uid();
                 return `<div class="post">
       <div class="hd"><div class="av" style="background:${userColor(p.username)}">${esc((p.username || "?")[0].toUpperCase())}</div>
-        <div class="who"><div class="nm">${esc(p.username)}</div><div class="sub">${esc(s.name)} · ${ago(p.ts)}</div></div>
-        ${p.practice ? `<span class="chip practice-chip">Practice</span>` : `<div class="plus">+${s.points}</div>`}
+        <div class="who"><div class="nm">${esc(p.username)}</div><div class="sub">${esc(postLabel(p))} · ${ago(p.ts)}</div></div>
+        ${p.practice ? `<span class="chip practice-chip">Practice</span>` : collect && !state.counted.has(p.id) ? "" : `<div class="plus">+${s.points}</div>`}
         ${mine ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Delete</button>`
               : mod ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Remove</button>` : ""}</div>
       ${p.noPhoto ? `<div class="no-photo">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="ph" data-thumb="${esc(p.id)}"></div>`}
@@ -3570,7 +3900,7 @@
       ${p.answer && (mine || mod) ? `<div class="answer-txt"><b>${mine ? "Your answer" : "Answer"}:</b> ${esc(p.answer)}</div>` : ""}
       ${p.caption ? `<div class="cap">${esc(p.caption)}</div>` : ""}
       ${state.confirmRm === p.id ? (mine
-          ? `<div class="confirm"><span>${p.practice ? "Delete this practice post? You'll get that practice post back." : `Delete your post? You'll lose its ${s.points} points, and you can post at this stop again.`}</span>
+          ? `<div class="confirm"><span>${p.practice ? "Delete this practice post? You'll get that practice post back." : collect ? `Delete this find? You'll lose its ${s.points} points.` : `Delete your post? You'll lose its ${s.points} points, and you can post at this stop again.`}</span>
         <button class="btn small danger" data-rmyes="${esc(p.id)}">Delete</button><button class="btn small ghost" data-rmno>Keep</button></div>`
           : `<div class="confirm"><span>Remove this post for everyone? The player loses its points.</span>
         <button class="btn small danger" data-rmyes="${esc(p.id)}">Remove</button><button class="btn small ghost" data-rmno>Keep</button></div>`) : ""}
@@ -3593,9 +3923,9 @@
             }
             const e = envPath(), u = {};
             u[`${e}/posts/${p.id}`] = null; u[`${e}/thumbs/${p.id}`] = null; u[`${e}/photos/${p.id}`] = null;
-            u[`${e}/claims/${p.uid}/${p.locId}`] = null;
+            if (isStops()) u[`${e}/claims/${p.uid}/${p.locId}`] = null;
             const mine = p.uid === uid();
-            try { await db.ref().update(u); state.confirmRm = null; thumbCache.delete(state.gameId + "/" + p.id); toast(mine ? "Post deleted" : "Post removed"); }
+            try { await db.ref().update(u); state.confirmRm = null; thumbCache.delete(state.gameId + "/" + p.id); toast(gameKind() === "charades" ? "Photo deleted. Take it again when you're ready." : mine ? "Post deleted" : "Post removed"); render(); }
             catch (err) {
                 toast(String(err.message || err).toLowerCase().includes("permission")
                     ? "Firebase didn't allow that. The latest database.rules.json may not be published yet."
@@ -3611,9 +3941,315 @@
     ${b.map((u, i) => `<div class="rank ${u.uid === me ? "me" : ""}">
       <div class="pos ${i < 3 ? "m" : ""}">${i < 3 ? medal[i] : i + 1}</div>
       <div class="av" style="background:${userColor(u.username)}">${esc((u.username || "?")[0].toUpperCase())}</div>
-      <div class="nm">${esc(u.username)}<small>${u.stops.size} of ${state.stops.length} stops</small></div>
+      <div class="nm">${esc(u.username)}<small>${rankSub(u)}</small></div>
       <div class="sc">${u.points}</div></div>`).join("")}
-    <p class="hint" style="text-align:center;margin-top:14px">Ties go to whoever got there first.</p></div>`;
+    <p class="hint" style="text-align:center;margin-top:14px">${gameKind() === "charades" ? "Points come from finished sets and right guesses. Ties go to whoever scored first." : gameKind() === "collect" ? "Ties go to whoever got there first." : "Ties go to whoever got there first."}</p></div>`;
+        }
+        function rankSub(u) {
+            if (gameKind() === "collect") return plural(u.count, "find");
+            if (gameKind() === "charades") return plural(u.sets, "set") + (chSet().guess ? ` · ${u.guessed} guessed` : "");
+            return `${u.stops.size} of ${state.stops.length} stops`;
+        }
+
+        // ============================================================================
+        // Find as many  &  Picture Charades
+        // ============================================================================
+        const boardEntry = (by, id, name) => {
+            let u = by.get(id);
+            if (!u) { u = { uid: id, username: name, points: 0, count: 0, last: 0, sets: 0, guessed: 0 }; by.set(id, u); }
+            else if (!u.username && name) u.username = name;
+            return u;
+        };
+        function finishBoard(by) {
+            state.board = [...by.values()].sort((a, b) => b.points - a.points || b.count - a.count || a.last - b.last);
+            const me = uid(), idx = state.board.findIndex(u => u.uid === me);
+            state.myRank = idx >= 0 ? idx + 1 : null;
+            state.myPts = idx >= 0 ? state.board[idx].points : 0;
+            state.myFound = new Map();
+            return idx >= 0 ? state.board[idx] : null;
+        }
+        // Every photo is a find, worth its thing's points. With a limit, a player's earliest finds count.
+        function recomputeCollect() {
+            const by = new Map(), cap = maxFinds(), me = uid();
+            for (const p of [...state.posts].reverse()) {   // oldest first
+                const t = state.stopById[p.locId]; if (!t) continue;
+                const u = boardEntry(by, p.uid, p.username);
+                if (p.uid === me) state.myByItem.set(t.id, (state.myByItem.get(t.id) || 0) + 1);
+                if (cap && u.count >= cap) continue;
+                u.count++; u.points += t.points; u.last = Math.max(u.last, p.ts || 0);
+                state.counted.add(p.id);
+            }
+            const mine = finishBoard(by);
+            state.myFinds = mine ? mine.count : 0;
+        }
+        // A set = one player's photos for one topic. It's finished when every photo slot is filled.
+        function recomputeCharades() {
+            const cs = chSet(), me = uid(), groups = new Map();
+            for (const p of [...state.posts].reverse()) {   // oldest first
+                if (!state.stopById[p.locId]) continue;
+                const key = p.uid + "|" + p.locId;
+                let s = groups.get(key);
+                if (!s) { s = { key, uid: p.uid, username: p.username, topicId: p.locId, posts: [], last: 0 }; groups.set(key, s); }
+                s.posts.push(p); s.last = Math.max(s.last, p.ts || 0);
+            }
+            const sets = [...groups.values()];
+            sets.forEach(s => {
+                const slots = new Array(cs.n).fill(null), loose = [];
+                s.posts.forEach(p => { const i = Math.round(num(p.seq, 0)) - 1; if (i >= 0 && i < cs.n && !slots[i]) slots[i] = p; else loose.push(p); });
+                loose.forEach(p => { const i = slots.indexOf(null); if (i >= 0) slots[i] = p; });   // e.g. after the organizer lowers the photo count
+                s.slots = slots; s.filled = slots.filter(Boolean).length; s.complete = s.filled >= cs.n;
+                s.doneTs = s.complete ? Math.max(...slots.map(p => p.ts || 0)) : 0;
+                s.guessedBy = 0;
+                s.posts.forEach(p => state.setByPost.set(p.id, s));
+            });
+            const by = new Map();
+            sets.filter(s => s.complete).sort((a, b) => a.doneTs - b.doneTs).forEach(s => {
+                const u = boardEntry(by, s.uid, s.username);
+                if (u.sets >= cs.sets) return;   // over the hunt's limit of sets per player
+                u.sets++; u.count++; u.points += cs.setPts; u.last = Math.max(u.last, s.doneTs);
+                s.counted = true;
+            });
+            // a right guess scores for the guesser, plus a bonus for the player who acted it out
+            if (cs.guess) sets.filter(s => s.counted).forEach(s => {
+                const gs = (state.guesses[s.uid] || {})[s.topicId] || {};
+                for (const [gid, g] of Object.entries(gs)) {
+                    if (!g || g.ok !== true || gid === s.uid) continue;
+                    const gu = boardEntry(by, gid, g.username);
+                    gu.points += cs.guessPts; gu.guessed++; gu.last = Math.max(gu.last, num(g.ts, 0));
+                    by.get(s.uid).points += cs.actorPts; s.guessedBy++;
+                }
+            });
+            state.sets = sets.sort((a, b) => (b.doneTs || b.last) - (a.doneTs || a.last));
+            const mine = finishBoard(by);
+            state.mySets = mine ? mine.sets : 0; state.myGuessed = mine ? mine.guessed : 0;
+        }
+        const myGuess = s => ((state.guesses[s.uid] || {})[s.topicId] || {})[uid()] || null;
+        // While guessing is on and the hunt is open, a set's topic is hidden from other players
+        // until they guess it or run out of tries. Closing the hunt reveals every topic.
+        function topicShown(s) {
+            if (!chSet().guess || !isOpen()) return true;
+            if (state.spectator) return false;
+            if (s.uid === uid() || state.revealed.has(state.gameId + "/" + s.key)) return true;
+            const g = myGuess(s); return !!g && (g.ok === true || num(g.tries, 0) >= GUESS_TRIES);
+        }
+        function postLabel(p) {   // what a post is "of", for the feed, map and photo viewer
+            const t = state.stopById[p.locId]; if (!t) return "";
+            if (gameKind() === "collect") return "Found: " + t.name;
+            if (gameKind() === "charades") {
+                const s = state.setByPost.get(p.id), i = s ? s.slots.indexOf(p) : -1;
+                return (s && topicShown(s) ? t.name : "Picture Charades") + (i >= 0 ? ` · photo ${i + 1} of ${chSet().n}` : "");
+            }
+            return t.name;
+        }
+        // Charades photos appear for other players once the whole set is posted.
+        function postVisible(p) {
+            if (gameKind() !== "charades" || p.practice) return true;
+            const s = state.setByPost.get(p.id);
+            return !!s && (s.complete || s.uid === uid());
+        }
+        const chooseKey = () => `photohunt-topic-${state.gameId}-${uid()}`;
+        // This player's charades status: the set in progress, their next topic, or a list to choose from.
+        // Random topics are dealt the same way on every phone, so a player's topic doesn't change on reload.
+        function myCharades() {
+            const cs = chSet(), me = uid();
+            const mine = state.sets.filter(s => s.uid === me);
+            const done = mine.filter(s => s.complete);
+            const prog = mine.filter(s => !s.complete).sort((a, b) => b.last - a.last)[0];
+            if (prog && state.stopById[prog.topicId]) return { topic: state.stopById[prog.topicId], set: prog, done };
+            if (done.length >= cs.sets) return { finished: true, done };
+            const used = new Set(mine.map(s => s.topicId));
+            const left = state.stops.filter(t => !used.has(t.id));
+            if (!left.length) return { finished: true, done };
+            if (cs.deal === "choose") {
+                const t = left.find(x => x.id === readLS(chooseKey()));
+                return t ? { topic: t, done, chosen: true } : { choose: left, done };
+            }
+            return { topic: left[hashStr(me + "|" + state.gameId + "|" + done.length) % left.length], done };
+        }
+
+        // ---------------- Hunt tab ----------------
+        function renderHuntCollect() {
+            const open = isOpen(), cap = maxFinds(), full = !!cap && state.myFinds >= cap;
+            $("#tab-hunt").innerHTML = `<div class="wrap">
+    <div class="dash">
+      <div class="hello">Find as many as you can</div>
+      <div class="who">${esc(state.profile ? state.profile.username : "")}</div>
+      <div class="stats">
+        <div class="stat"><div class="n">${state.myPts}</div><div class="l">Points</div></div>
+        <div class="stat"><div class="n">${cap ? `${state.myFinds}/${cap}` : state.myFinds}</div><div class="l">Finds</div></div>
+        <div class="stat"><div class="n">${state.myRank ? "#" + state.myRank : "—"}</div><div class="l">Rank</div></div>
+      </div>
+      ${cap ? `<div class="bar"><i style="width:${Math.round(100 * Math.min(1, state.myFinds / cap))}%"></i></div>` : ""}
+    </div>
+    <div class="sect">What to find</div>
+    ${state.stops.length ? state.stops.map(t => {
+                const n = state.myByItem.get(t.id) || 0;
+                return `<div class="stop ${open && !full ? "inrange" : ""}">
+        <div class="pts">${t.points}<small>EACH</small></div>
+        <div class="body">
+          <h3>${esc(t.name)}</h3>
+          ${t.hint ? `<div class="about">${esc(t.hint)}</div>` : ""}
+          <div class="meta">
+            <span class="find-count">${n ? `You've found ${n}` : "None yet"}</span>
+            ${open && !full ? `<button class="btn small teal" data-find="${esc(t.id)}">📸 Post a find</button>` : ""}
+          </div>
+        </div>
+      </div>`;
+            }).join("") : `<div class="empty small">The organizer hasn't added anything to find yet.</div>`}
+    <p class="hint" style="text-align:center;margin-top:16px">${!open ? "This hunt is closed, so posting is turned off."
+                    : full ? `You've reached the limit of ${cap} finds. Nice work!`
+                        : `Each photo counts as one find and is pinned on the map where you take it.${cap ? ` Up to ${cap} finds count.` : ""} Organizers can remove repeats.`}</p>
+  </div>`;
+            $$("#tab-hunt [data-find]").forEach(b => b.onclick = () => openFind(state.stopById[b.dataset.find]));
+        }
+
+        function renderHuntCharades() {
+            const cs = chSet(), open = isOpen(), st = myCharades(), me = uid();
+            const toGuess = cs.guess && open ? state.sets.filter(s => s.counted && s.uid !== me && !topicShown(s)).length : 0;
+            let card;
+            if (!state.stops.length) card = `<div class="empty small">The organizer hasn't added any topics yet.</div>`;
+            else if (st.finished) card = `<div class="topic-card"><div class="tc-label">All done</div>
+      <div class="tc-topic">${st.done.length === 1 ? "Your set is in!" : "Your sets are in!"}</div>
+      <p class="hint" style="font-size:14px;margin:0">${cs.guess ? "Now see if you can guess what everyone else acted out." : "See everyone's photos in the Feed."}</p></div>`;
+            else if (st.choose) card = `<div class="topic-card"><div class="tc-label">${st.done.length ? "Pick your next topic" : "Pick a topic to act out"}</div>
+      <p class="hint" style="font-size:14px;margin:6px 0 0">You'll act it out in ${cs.n} photos.${cs.guess ? " Keep your choice secret: other players will try to guess it." : ""}</p>
+      <div class="tc-pick">${st.choose.map(t => `<button type="button" class="btn ghost" data-choose="${esc(t.id)}">${esc(t.name)}</button>`).join("")}</div></div>`;
+            else {
+                const s = st.set, slots = s ? s.slots : new Array(cs.n).fill(null), next = slots.indexOf(null) + 1;
+                const cols = `grid-template-columns:repeat(${Math.min(cs.n, 5)},1fr)`;
+                const rm = s && s.posts.find(p => p.id === state.confirmRm);
+                card = `<div class="topic-card"><div class="tc-label">${st.done.length ? "Your next topic" : "Your topic"}${cs.guess ? " · top secret 🤫" : ""}</div>
+      <div class="tc-topic">${esc(st.topic.name)}</div>
+      <p class="hint" style="font-size:14px;margin:0">Act it out in ${cs.n} photos, in order.${cs.guess ? " Other players will try to guess the topic from your photos, so don't spell it out in a sign or caption." : ""}</p>
+      <div class="slots" style="${cols}">${slots.map((p, i) => p
+                    ? `<div class="slot filled" data-slot="${esc(p.id)}" role="button" aria-label="See photo ${i + 1}"><span class="n">${i + 1}</span></div>`
+                    : `<div class="slot">${i + 1}</div>`).join("")}</div>
+      ${s ? `<div class="slot-tools" style="${cols}">${slots.map((p, i) => p ? `<button type="button" class="linkbtn" data-retake="${esc(p.id)}" aria-label="Retake photo ${i + 1}">Retake</button>` : "<span></span>").join("")}</div>` : ""}
+      ${rm ? `<div class="post" style="margin:0 0 10px"><div class="confirm" style="border-top:0"><span>Delete photo ${slots.indexOf(rm) + 1} so you can take it again?</span>
+        <button class="btn small danger" data-rmyes="${esc(rm.id)}">Delete</button><button class="btn small ghost" data-rmno>Keep</button></div></div>` : ""}
+      ${open ? `<button type="button" class="btn teal" data-act="${next}">📸 Take photo ${next} of ${cs.n}</button>` : ""}
+      ${!s && st.chosen ? `<div style="text-align:center;margin-top:10px"><button type="button" class="linkbtn" data-unchoose>Pick a different topic</button></div>` : ""}
+    </div>`;
+            }
+            $("#tab-hunt").innerHTML = `<div class="wrap">
+    <div class="dash">
+      <div class="hello">Picture Charades</div>
+      <div class="who">${esc(state.profile ? state.profile.username : "")}</div>
+      <div class="stats">
+        <div class="stat"><div class="n">${state.myPts}</div><div class="l">Points</div></div>
+        <div class="stat"><div class="n">${state.mySets}/${cs.sets}</div><div class="l">Sets</div></div>
+        <div class="stat"><div class="n">${state.myRank ? "#" + state.myRank : "—"}</div><div class="l">Rank</div></div>
+      </div>
+    </div>
+    ${card}
+    ${cs.guess ? `<div class="practice-card"><div><b>Guess the others.</b> ${toGuess ? `${plural(toGuess, "set")} waiting for your guess.` : open ? "No sets to guess right now. Check back soon." : "Guessing is over."}
+      A right guess is worth ${cs.guessPts} pts${cs.actorPts ? `, and earns the actor ${cs.actorPts}` : ""}. You get ${GUESS_TRIES} tries per set.${state.myGuessed ? ` You've guessed ${state.myGuessed} so far.` : ""}</div>
+      ${toGuess ? `<button type="button" class="btn small teal" data-gofeed>Guess</button>` : ""}</div>` : ""}
+    <p class="hint" style="text-align:center;margin-top:16px">${open ? `Each finished set is worth ${cs.setPts} pts. Every photo is pinned on the map where you take it.` : "This hunt is closed, so posting is turned off."}</p>
+  </div>`;
+            const st2 = st;
+            $$("#tab-hunt [data-choose]").forEach(b => b.onclick = () => { writeLS(chooseKey(), b.dataset.choose); renderHunt(); });
+            $$("#tab-hunt [data-unchoose]").forEach(b => b.onclick = () => { writeLS(chooseKey(), ""); renderHunt(); });
+            $$("#tab-hunt [data-act]").forEach(b => b.onclick = () => openAct(st2.topic, +b.dataset.act));
+            $$("#tab-hunt [data-slot]").forEach(el => {
+                loadThumb(el.dataset.slot).then(u => { if (u) el.style.backgroundImage = `url(${u})`; });
+                el.onclick = () => openPhoto(findPost(el.dataset.slot));
+            });
+            $$("#tab-hunt [data-retake]").forEach(b => b.onclick = () => { state.confirmRm = b.dataset.retake; renderHunt(); });
+            $$("#tab-hunt [data-rmno]").forEach(b => b.onclick = () => { state.confirmRm = null; renderHunt(); });
+            $$("#tab-hunt [data-rmyes]").forEach(b => b.onclick = () => removePost(findPost(b.dataset.rmyes)));
+            $$("#tab-hunt [data-gofeed]").forEach(b => b.onclick = () => setTab("feed"));
+        }
+
+        // ---------------- posting a find or a charades photo ----------------
+        function openSheetPost(p) {
+            pending = { full: null, thumb: null, q: null, photoMode: "required", step: "photo", ...p };
+            renderPostSheet();
+            $("#sheet").classList.remove("hidden"); $("#sheetPanel").scrollTop = 0;
+        }
+        function openFind(t) {
+            if (!t || !isOpen()) return;
+            openSheetPost({ kind: "collect", stop: { id: t.id, name: "Found: " + t.name, points: t.points, head: `Worth ${t.points} pts${t.hint ? " · " + esc(t.hint) : ""}` } });
+        }
+        function openAct(t, seq) {
+            if (!t || !isOpen() || !(seq >= 1)) return;
+            const cs = chSet();
+            openSheetPost({ kind: "charades", seq, stop: { id: t.id, name: t.name, points: cs.setPts, head: `Photo <b>${seq} of ${cs.n}</b>${cs.guess ? " · keep the topic out of your caption" : ""}` } });
+        }
+
+        // ---------------- Feed: charades sets and guessing ----------------
+        function renderFeedCharades() {
+            const cs = chSet(), me = uid(), mod = canEdit(state.meta), open = isOpen();
+            const sets = state.sets.filter(s => s.complete || s.uid === me).slice(0, 60);
+            if (!sets.length) { $("#tab-feed").innerHTML = `<div class="wrap empty">No finished sets yet.<br>Sets appear here once all ${cs.n} photos are posted.</div>`; return; }
+            $("#tab-feed").innerHTML = `<div class="wrap">${sets.map(s => {
+                const t = state.stopById[s.topicId], shown = topicShown(s), mine = !!me && s.uid === me, g = myGuess(s);
+                const tries = num(g && g.tries, 0);
+                let guess = "";
+                if (cs.guess && s.counted) {
+                    if (mine) guess = `<div class="guess"><div class="g-note" style="margin:0">${s.guessedBy ? `${plural(s.guessedBy, "player")} guessed it${cs.actorPts ? ` (+${s.guessedBy * cs.actorPts} pts for you)` : ""}.` : "No one has guessed it yet."}</div></div>`;
+                    else if (g && g.ok === true) guess = `<div class="guess"><span class="g-ok">✓ You guessed it! +${cs.guessPts}</span></div>`;
+                    else if (state.spectator) guess = open ? `<div class="guess"><div class="g-note" style="margin:0">Players are guessing this one in the app.</div></div>` : "";
+                    else if (tries >= GUESS_TRIES) guess = `<div class="guess"><div class="g-note" style="margin:0">Out of guesses. It was <b>${esc(t.name)}</b>.</div></div>`;
+                    else if (open && !shown) guess = `<div class="guess"><form data-guess="${esc(s.key)}"><input maxlength="80" placeholder="What are they acting out?" aria-label="Your guess" autocomplete="off"><button class="btn small teal" type="submit">Guess</button></form>
+          <div class="g-note">${tries ? `Not quite. ${plural(GUESS_TRIES - tries, "try", "tries")} left.` : `${GUESS_TRIES} tries. A right guess is worth ${cs.guessPts} pts.`}${mod ? ` <button type="button" class="linkbtn" data-reveal="${esc(s.key)}">Organizer: show the topic</button>` : ""}</div></div>`;
+                }
+                const caps = s.slots.map((p, i) => p && p.caption ? `<div><b>${i + 1}</b>${esc(p.caption)}</div>` : "").join("");
+                return `<div class="post">
+      <div class="hd"><div class="av" style="background:${userColor(s.username)}">${esc((s.username || "?")[0].toUpperCase())}</div>
+        <div class="who"><div class="nm">${esc(s.username)}</div><div class="sub">${shown ? `acted out <b>${esc(t.name)}</b>` : "What are they acting out?"} · ${ago(s.doneTs || s.last)}</div></div>
+        ${s.complete ? (s.counted ? `<div class="plus">+${cs.setPts}</div>` : "") : `<span class="chip practice-chip">${s.filled} of ${cs.n}</span>`}
+        ${mine ? `<button class="linkbtn danger-link rm" data-rmset="${esc(s.key)}">Delete</button>`
+                        : mod ? `<button class="linkbtn danger-link rm" data-rmset="${esc(s.key)}">Remove</button>` : ""}</div>
+      <div class="set-ph" style="grid-template-columns:repeat(${Math.min(cs.n, 3)},1fr)">${s.slots.map((p, i) => p
+                    ? `<div class="ph" data-thumb="${esc(p.id)}" role="button" aria-label="See photo ${i + 1}"><span class="n">${i + 1}</span></div>`
+                    : `<div class="ph empty-slot"></div>`).join("")}</div>
+      ${caps ? `<div class="caps">${caps}</div>` : ""}
+      ${guess}
+      ${state.confirmRm === s.key ? `<div class="confirm"><span>${mine ? "Delete your whole set? You'll lose its points, and you can act this topic out again." : "Remove this set for everyone? The player loses its points."}</span>
+        <button class="btn small danger" data-rmsetyes="${esc(s.key)}">${mine ? "Delete" : "Remove"}</button><button class="btn small ghost" data-rmno>Keep</button></div>` : ""}
+    </div>`;
+            }).join("")}</div>`;
+            const setByKey = k => state.sets.find(s => s.key === k);
+            $$("#tab-feed [data-thumb]").forEach(el => {
+                loadThumb(el.dataset.thumb).then(u => { if (u) el.style.backgroundImage = `url(${u})`; });
+                el.onclick = () => openPhoto(findPost(el.dataset.thumb));
+            });
+            $$("#tab-feed [data-rmset]").forEach(b => b.onclick = () => { state.confirmRm = b.dataset.rmset; renderFeed(); });
+            $$("#tab-feed [data-rmno]").forEach(b => b.onclick = () => { state.confirmRm = null; renderFeed(); });
+            $$("#tab-feed [data-rmsetyes]").forEach(b => b.onclick = () => removeSet(setByKey(b.dataset.rmsetyes)));
+            $$("#tab-feed [data-reveal]").forEach(b => b.onclick = () => { state.revealed.add(state.gameId + "/" + b.dataset.reveal); render(); });
+            $$("#tab-feed [data-guess]").forEach(f => f.onsubmit = e => {
+                e.preventDefault();
+                const s = setByKey(f.dataset.guess), inp = f.querySelector("input");
+                if (s && inp.value.trim()) { f.querySelector("button").disabled = true; submitGuess(s, inp.value); }
+            });
+        }
+        async function submitGuess(s, text) {
+            const t = state.stopById[s.topicId], cs = chSet(), g = myGuess(s);
+            const tries = num(g && g.tries, 0) + 1;
+            if (!t || (g && g.ok === true) || tries > GUESS_TRIES) return;
+            const ok = guessMatches(text, t);
+            try {
+                await db.ref(`${envPath()}/guesses/${s.uid}/${s.topicId}/${uid()}`).set({ ok, tries, ts: TS(), username: state.profile.username });
+                toast(ok ? `Yes! It was ${t.name}. +${cs.guessPts} pts` : tries >= GUESS_TRIES ? `Not quite. It was ${t.name}.` : `Not quite. ${plural(GUESS_TRIES - tries, "try", "tries")} left.`, 3500);
+            } catch (err) {
+                toast(String(err.message || err).toLowerCase().includes("permission")
+                    ? "Firebase didn't allow that guess. The latest database.rules.json may not be published yet."
+                    : "Couldn't save your guess: " + err.message, 5000);
+                renderFeed();
+            }
+        }
+        async function removeSet(s) {
+            if (!s) return;
+            const e = envPath(), u = {}, mine = s.uid === uid();
+            s.posts.forEach(p => { u[`${e}/posts/${p.id}`] = null; u[`${e}/thumbs/${p.id}`] = null; u[`${e}/photos/${p.id}`] = null; });
+            try { await db.ref().update(u); state.confirmRm = null; toast(mine ? "Set deleted" : "Set removed"); render(); }
+            catch (err) {
+                toast(String(err.message || err).toLowerCase().includes("permission")
+                    ? "Firebase didn't allow that. The latest database.rules.json may not be published yet."
+                    : "Couldn't delete it: " + err.message, 5000);
+            }
         }
 
         // ---------------- photos ----------------
@@ -3627,23 +4263,22 @@
             if (!p) return;
             $("#lbImg").classList.toggle("hidden", !!p.noPhoto);
             if (p.noPhoto) {
-                const st = state.stopById[p.locId] || { name: "" };
                 const mineOrMod = p.uid === uid() || canEdit(state.meta);
-                $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(st.name)}<br>Answered the question${p.correct === true ? " correctly" : ""}.` +
+                $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(postLabel(p))}<br>Answered the question${p.correct === true ? " correctly" : ""}.` +
                     (p.answer && mineOrMod ? `<br><i>${esc(p.answer)}</i>` : "") + (p.caption ? `<br>${esc(p.caption)}` : "");
                 $("#lightbox").classList.remove("hidden");
                 return;
             }
-            const s = state.stopById[p.locId] || { name: "" };
+            const s = { name: postLabel(p) }, at = isStops() ? " at " : " · ";
             const lb = $("#lightbox"), img = $("#lbImg");
             if (p.practice) {
                 img.src = p.full;
-                $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(s.name)} · practice<br>${esc(p.caption || "")}`;
+                $("#lbCap").innerHTML = `<b>${esc(p.username)}</b>${at}${esc(s.name)} · practice<br>${esc(p.caption || "")}`;
                 lb.classList.remove("hidden");
                 return;
             }
             img.src = (await loadThumb(p.id)) || "";
-            $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(s.name)}<br>${esc(p.caption || "")}`;
+            $("#lbCap").innerHTML = `<b>${esc(p.username)}</b>${at}${esc(s.name)}<br>${esc(p.caption || "")}`;
             lb.classList.remove("hidden");
             const full = (await db.ref(`${envPath()}/photos/${p.id}`).once("value")).val();
             if (full && !lb.classList.contains("hidden")) img.src = full;
@@ -3735,17 +4370,22 @@
             updateMapLayers(); updateMeMarker();
             setTimeout(() => { map.invalidateSize(); if (mapNeedsFit) updateMapLayers(); }, 60);
         }
-        function fitAll() {
-            const pts = state.stops.map(s => [s.lat, s.lng])
-                .concat(state.hidePosts ? [] : shownPosts().filter(p => typeof p.lat === "number" && state.stopById[p.locId]).map(p => [p.lat, p.lng]));
-            if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.08), { maxZoom: 17 });
+        function fitAll() {   // returns false when there's nothing to show yet
+            const pts = (isStops() ? state.stops.map(s => [s.lat, s.lng]) : [])
+                .concat(state.hidePosts ? [] : shownPosts().filter(p => typeof p.lat === "number" && state.stopById[p.locId] && postVisible(p)).map(p => [p.lat, p.lng]));
+            if (pts.length) { map.fitBounds(L.latLngBounds(pts).pad(0.08), { maxZoom: 17 }); return true; }
+            const me = currentPos();
+            if (me) { map.setView([me.lat, me.lng], 14); return true; }
+            return false;
         }
         function updateMapLayers() {
             if (!map || screen !== "screen-main") return;
             stopLayer.clearLayers(); postLayer.clearLayers();
             const counts = {};
             state.posts.forEach(p => counts[p.locId] = (counts[p.locId] || 0) + 1);
-            state.stops.forEach(s => {
+            const stopsKind = isStops();
+            ["#legendStop", "#legendFound"].forEach(x => { const el = $(x); if (el) el.classList.toggle("hidden", !stopsKind); });
+            if (stopsKind) state.stops.forEach(s => {
                 const f = state.myFound.has(s.id);
                 if (unlockMode(s) !== "none") L.circle([s.lat, s.lng], { radius: stopRadius(s), color: f ? "#1f8a84" : "#e2553b", weight: 1, fillOpacity: .07, dashArray: unlockMode(s) === "code" ? "5 5" : null, interactive: false }).addTo(stopLayer);
                 const sm = L.marker([s.lat, s.lng], { icon: stopIcon(s, f), zIndexOffset: 500 }).addTo(stopLayer);
@@ -3761,7 +4401,7 @@
             if (lp) lp.style.opacity = state.hidePosts ? ".4" : "";
             shownPosts().forEach(p => {
                 if (state.hidePosts) return;
-                if (typeof p.lat !== "number" || !state.stopById[p.locId]) return;
+                if (typeof p.lat !== "number" || !state.stopById[p.locId] || !postVisible(p)) return;
                 const pt = map.project([p.lat, p.lng], zoom);
                 const g = groups.find(g => g.pt.distanceTo(pt) < 26);
                 if (g) g.posts.push(p); else groups.push({ pt, posts: [p] });
@@ -3775,7 +4415,7 @@
                     ${canZoom ? `<button type="button" class="linkbtn" data-zoomin style="padding:2px 0 6px">Zoom in to spread them out ›</button>` : ""}
                     <div class="pop-list">${g.posts.map(p => `<button type="button" class="pop-item" data-pid="${esc(p.id)}">
                         ${p.noPhoto ? `<span class="pop-th q">❓</span>` : `<span class="pop-th" data-th="${esc(p.id)}"></span>`}
-                        <span class="pop-txt"><b>${esc(p.username)}</b><small>${esc(state.stopById[p.locId].name)} · ${ago(p.ts)}</small>${p.caption ? `<span>${esc(p.caption)}</span>` : ""}</span>
+                        <span class="pop-txt"><b>${esc(p.username)}</b><small>${esc(postLabel(p))} · ${ago(p.ts)}</small>${p.caption ? `<span>${esc(p.caption)}</span>` : ""}</span>
                     </button>`).join("")}</div>`, { maxHeight: 280, minWidth: 230, autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
                 mk.on("popupopen", ev => {
                     const el = ev.popup.getElement();
@@ -3787,14 +4427,14 @@
             });
             groups.filter(g => g.posts.length === 1).map(g => g.posts[0]).forEach(p => {
                 const mk = L.marker([p.lat, p.lng], { zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="post-dot" style="background:${userColor(p.username)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(postLayer);
-                mk.bindPopup(`${p.noPhoto ? `<div class="pop-q">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="pop-ph" data-pop="${esc(p.id)}"></div>`}<div class="pop-nm">${esc(p.username)}</div><div class="pop-sub">${esc(state.stopById[p.locId].name)} · ${ago(p.ts)}</div>${p.caption ? `<div style="margin-top:4px">${esc(p.caption)}</div>` : ""}`, { autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
+                mk.bindPopup(`${p.noPhoto ? `<div class="pop-q">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="pop-ph" data-pop="${esc(p.id)}"></div>`}<div class="pop-nm">${esc(p.username)}</div><div class="pop-sub">${esc(postLabel(p))} · ${ago(p.ts)}</div>${p.caption ? `<div style="margin-top:4px">${esc(p.caption)}</div>` : ""}`, { autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
                 mk.on("popupopen", ev => {
                     const el = ev.popup.getElement().querySelector("[data-pop]");
                     loadThumb(p.id).then(u => { if (u && el) el.style.backgroundImage = `url(${u})`; });
                     if (el) el.onclick = () => openPhoto(p);
                 });
             });
-            if (mapNeedsFit && state.stops.length && $("#map").offsetWidth) { mapNeedsFit = false; fitAll(); }
+            if (mapNeedsFit && $("#map").offsetWidth && fitAll()) mapNeedsFit = false;
         }
         function updateMeMarker() {
             if (!map) return;
@@ -3839,7 +4479,7 @@
             const photoStep = pending.step === "photo" && pending.photoMode !== "none";
             return `<div class="grab"></div>
     <h2>${esc(s.name)}</h2>
-    <div class="hint" style="font-size:14px">${s.task && pending.photoMode !== "none" ? `Challenge: <b style="color:var(--coral-dk)">${esc(s.task)}</b> · ` : ""}worth ${s.points} pts</div>
+    <div class="hint" style="font-size:14px">${s.head != null ? s.head : `${s.task && pending.photoMode !== "none" ? `Challenge: <b style="color:var(--coral-dk)">${esc(s.task)}</b> · ` : ""}worth ${s.points} pts`}</div>
     ${step ? `<div class="step-pill">${step}</div>` : ""}
     ${state.practice ? `<div class="hint note-teal">Practice post: it stays on this phone, isn't scored, and no one else sees it.</div>` : ""}
     ${state.meta && state.meta.public && !state.practice && photoStep ? `<div class="hint note-gold">This hunt has a public page. Anyone with its link can see your photo, caption and username.</div>` : ""}`;
@@ -3969,9 +4609,24 @@
             if (pending.q && pending.answer == null) return;
             if (pending.photoMode === "required" && !pending.full) return;
             const s = pending.stop, btn = $("#postBtn"), errEl = $("#postErr");
+            const kind = pending.kind || "stops";
             errEl.textContent = "";
-            if (state.myFound.has(s.id)) { errEl.textContent = "You've already posted here."; return; }
-            if (!inRange(s)) {
+            if (kind !== "stops") {
+                // Find as many and Picture Charades: post from anywhere, pinned where the player is
+                if (!currentPos()) {
+                    errEl.textContent = state.gpsErr && /blocked/i.test(state.gpsErr)
+                        ? "This hunt pins every photo on the map, so it needs your location. Allow location for this site in your browser settings, then try again."
+                        : "Still finding your location, which this hunt uses to pin your photo on the map. Wait a moment and try again.";
+                    return;
+                }
+                if (kind === "collect" && maxFinds() && state.myFinds >= maxFinds()) { errEl.textContent = `You've reached the limit of ${maxFinds()} finds.`; return; }
+                if (kind === "charades") {
+                    const st = myCharades();
+                    if (!st.topic || st.topic.id !== s.id) { errEl.textContent = "Your topic changed. Close this and check the Hunt tab."; return; }
+                    if (st.set && st.set.slots[pending.seq - 1]) { errEl.textContent = `You've already posted photo ${pending.seq}.`; return; }
+                }
+            } else if (state.myFound.has(s.id)) { errEl.textContent = "You've already posted here."; return; }
+            else if (!inRange(s)) {
                 errEl.textContent = unlockMode(s) === "code"
                     ? `You need to be within ${fmtRadius(stopRadius(s))} of ${s.name}, or enter its code word.`
                     : `You need to be within ${fmtRadius(stopRadius(s))} of ${s.name} to post. Move a little closer and try again.`;
@@ -3983,6 +4638,7 @@
             if (pending.answer != null) extra.answer = String(pending.answer).slice(0, 300);
             if (pending.correct != null) extra.correct = pending.correct;
             if (!pending.full) extra.noPhoto = true;
+            if (kind === "charades") extra.seq = pending.seq;
             const here = currentPos();
             if (!here) extra.noGps = true;   // honor-system or code-word stop with no GPS fix: placed at the stop
             const spot = here || { lat: s.lat, lng: s.lng, acc: 0 };
@@ -4009,7 +4665,7 @@
                 uid: me, username: state.profile.username, locId: s.id, caption,
                 lat: +spot.lat.toFixed(6), lng: +spot.lng.toFixed(6), acc: Math.round(spot.acc || 0), ts: TS(), ...extra
             };
-            updates[`${e}/claims/${me}/${s.id}`] = id;
+            if (kind === "stops") updates[`${e}/claims/${me}/${s.id}`] = id;
             if (pending.full) {
                 updates[`${e}/thumbs/${id}`] = pending.thumb;
                 updates[`${e}/photos/${id}`] = pending.full;
@@ -4018,8 +4674,15 @@
             try {
                 await db.ref().update(updates);
                 if (thumb) thumbCache.set(state.gameId + "/" + id, Promise.resolve(thumb));
+                const seqNow = pending.seq;
                 closeSheet();
-                toast(`+${s.points} points at ${s.name}!`);
+                if (kind === "collect") toast(`+${s.points} points! Keep looking.`);
+                else if (kind === "charades") {
+                    const n = chSet().n, st = state.sets.find(x => x.uid === me && x.topicId === s.id);
+                    const have = st ? st.filled : 0;
+                    toast(have >= n ? `Set finished! +${s.points} points` : `Photo ${seqNow} of ${n} saved`, 3000);
+                }
+                else toast(`+${s.points} points at ${s.name}!`);
             } catch (err) {
                 errEl.textContent = String(err.message || err).toLowerCase().includes("permission")
                     ? "That post was refused. You may have already posted here, or the hunt may be closed."
@@ -4035,7 +4698,7 @@
     <div class="hint" style="font-size:14px">${esc(state.user.email || "")}</div>
     <div class="stats" style="margin:16px 0">
       <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${state.myPts}</div><div class="l" style="color:var(--muted)">Points</div></div>
-      <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${state.myFound.size}</div><div class="l" style="color:var(--muted)">Stops found</div></div>
+      <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${gameKind() === "collect" ? state.myFinds : gameKind() === "charades" ? state.mySets : state.myFound.size}</div><div class="l" style="color:var(--muted)">${gameKind() === "collect" ? "Finds" : gameKind() === "charades" ? "Sets done" : "Stops found"}</div></div>
     </div>
     <div class="stack">
       <button class="btn ghost" id="acSwitch">Switch hunt</button>
@@ -4078,6 +4741,7 @@
       <button class="btn small teal" id="orgImport">Add this hunt</button></div>`;
             html += games.length ? games.map(g => `<div class="row-card">
       <div class="rc-top"><div class="rc-name">${nameHTML(g.name1, g.name2)}</div>
+        <span class="chip kind">${KINDS[kindOf(g)].label}</span>
         <span class="chip ${g.status === "closed" ? "closed" : "open"}">${g.status === "closed" ? "Closed" : "Open"}</span></div>
       <div class="rc-link" id="link-${esc(g.id)}">${esc(gameLink(g.id))}</div>
       ${g.public ? `<div class="rc-link" style="margin-top:-8px"><b>Public page:</b> ${esc(watchLink(g.id))}</div>` : ""}
@@ -4169,7 +4833,7 @@
             } else {
                 d = {
                     isNew: true, id: "", idTouched: false, stops: [],
-                    meta: { name1: "", name2: "Hunt", tagline: "", homeLabel: "home base", geofence: 100, ppm: 10, status: "open", homeId: null }
+                    meta: { kind: "stops", name1: "", name2: "Hunt", tagline: "", homeLabel: "home base", geofence: 100, ppm: 10, status: "open", homeId: null }
                 };
             }
             d.confirmDel = false; d.confirmStop = null;
@@ -4178,33 +4842,57 @@
             renderEditor();
         }
         function renderEditor() {
-            const d = state.draft, m = d.meta;
+            const d = state.draft, m = d.meta, kind = kindOf(m), K = KINDS[kind], cs = chSet(m);
             $("#editTitle").textContent = d.duplicateOf ? "Copy of hunt" : d.isNew ? "New hunt" : "Edit hunt";
             $("#editErr").textContent = "";
             $("#editBody").innerHTML = `
-    ${d.duplicateOf ? `<div class="card soft" style="margin-bottom:14px"><p style="margin:0">This copy of <b>${nameHTML(state.gamesMeta[d.duplicateOf] ? state.gamesMeta[d.duplicateOf].name1 : "", state.gamesMeta[d.duplicateOf] ? state.gamesMeta[d.duplicateOf].name2 : "")}</b> has the same ${d.stops.length} stops and settings, with no players, posts or photos. It gets its own link and leaderboard. Change anything you like, then tap <b>Save hunt</b>. The original isn't changed.</p></div>` : ""}
+    ${d.duplicateOf ? `<div class="card soft" style="margin-bottom:14px"><p style="margin:0">This copy of <b>${nameHTML(state.gamesMeta[d.duplicateOf] ? state.gamesMeta[d.duplicateOf].name1 : "", state.gamesMeta[d.duplicateOf] ? state.gamesMeta[d.duplicateOf].name2 : "")}</b> has the same ${d.stops.length} ${K.items.toLowerCase()} and settings, with no players, posts or photos. It gets its own link and leaderboard. Change anything you like, then tap <b>Save hunt</b>. The original isn't changed.</p></div>` : ""}
     <div class="logo preview-name" id="edPreview"></div>
+    ${d.isNew && !d.duplicateOf
+        ? `<div class="sect" style="margin-top:4px">Type of hunt</div><div class="kind-pick">${Object.entries(KINDS).map(([k, v]) =>
+            `<button type="button" data-kind="${k}" class="${kind === k ? "on" : ""}" aria-pressed="${kind === k}"><b>${v.label}</b><small>${v.blurb}</small></button>`).join("")}</div>`
+        : `<p style="margin:-2px 0 12px;text-align:center"><span class="chip kind">${K.label}</span></p>`}
     <div class="card">
       <div class="field-row">
         <label class="field"><span>Hunt name</span><input id="ed_name1" maxlength="40" value="${esc(m.name1)}" placeholder="Music City"></label>
         <label class="field"><span>Accent word</span><input id="ed_name2" maxlength="20" value="${esc(m.name2 || "")}" placeholder="Hunt"></label>
       </div>
       <div class="hint" style="margin:-8px 0 14px">The accent word shows in color, as in the preview above. Leave it blank if you don't want one.</div>
-      <label class="field"><span>Tagline (shown on the sign-in screen)</span><textarea id="ed_tag" rows="2" maxlength="200" placeholder="A GPS photo scavenger hunt across…">${esc(m.tagline || "")}</textarea></label>
+      <label class="field"><span>Tagline (shown on the sign-in screen)</span><textarea id="ed_tag" rows="2" maxlength="200" placeholder="${kind === "collect" ? "Spot as many birds as you can around campus…" : kind === "charades" ? "Act out your secret topic in photos, then guess everyone else's…" : "A GPS photo scavenger hunt across…"}">${esc(m.tagline || "")}</textarea></label>
       <label class="field"><span>Link name</span><input id="ed_id" maxlength="40" value="${esc(d.id)}" ${d.isNew ? "" : "disabled"} placeholder="music-city-hunt" autocapitalize="off" spellcheck="false">
         <div class="hint" id="ed_link"></div></label>
+      <div class="${kind === "stops" ? "" : "hidden"}">
       <div class="field-row">
         <label class="field"><span>Unlock distance (meters)</span><input id="ed_geo" type="number" inputmode="numeric" min="20" max="2000" value="${num(m.geofence, 100)}"></label>
         <label class="field"><span>Points per mile</span><input id="ed_ppm" type="number" inputmode="decimal" min="0" max="1000" value="${num(m.ppm, 10)}"></label>
       </div>
       <label class="field"><span>Home base is called</span><input id="ed_home" maxlength="40" value="${esc(m.homeLabel || "")}" placeholder="the hotel">
         <div class="hint">Used in phrases like "7.0 mi from the hotel".</div></label>
+      </div>
       <label class="field" style="margin-bottom:4px"><span>Status</span><select id="ed_status">
         <option value="open">Open: players can post</option><option value="closed">Closed: players can look but not post</option></select></label>
       <label class="check" style="margin:14px 0 0"><input type="checkbox" id="ed_public" ${m.public ? "checked" : ""}>
         <span><b>Public map and feed.</b> Anyone with the public link can see the map, photos, captions, usernames and leaderboard without signing in. Players are told when they post.</span></label>
     </div>
-    <div class="sect-row"><div class="sect">Stops</div><button class="btn small teal" id="ed_add">+ Add stop</button></div>
+    ${kind === "collect" ? `<div class="sect">Scoring</div><div class="card">
+      <label class="field" style="margin:0"><span>Most finds that count per player</span><input id="ed_max" type="number" inputmode="numeric" min="0" max="100000" value="${maxFinds(m) || ""}" placeholder="No limit">
+        <div class="hint">Leave blank for no limit. Each thing to find has its own points, set below.</div></label></div>` : ""}
+    ${kind === "charades" ? `<div class="sect">Charades settings</div><div class="card">
+      <div class="field-row">
+        <label class="field"><span>Photos per set</span><input id="ed_n" type="number" inputmode="numeric" min="2" max="10" value="${cs.n}"></label>
+        <label class="field"><span>Topics per player</span><input id="ed_sets" type="number" inputmode="numeric" min="1" max="50" value="${cs.sets}"></label>
+      </div>
+      <label class="field"><span>How players get a topic</span><select id="ed_deal">
+        <option value="random">Dealt at random, kept secret</option><option value="choose">Players choose from the list</option></select></label>
+      <label class="check" style="margin:0 0 14px"><input type="checkbox" id="ed_guess" ${cs.guess ? "checked" : ""}>
+        <span><b>Players guess each other's topics.</b> A set's topic stays hidden from other players until they guess it, use up their ${GUESS_TRIES} tries, or you close the hunt.</span></label>
+      <div class="field-row">
+        <label class="field"><span>Points for a finished set</span><input id="ed_setPts" type="number" inputmode="numeric" min="0" max="10000" value="${cs.setPts}"></label>
+        <label class="field ${cs.guess ? "" : "hidden"}" id="ed_gpWrap"><span>Points for a right guess</span><input id="ed_guessPts" type="number" inputmode="numeric" min="0" max="10000" value="${cs.guessPts}"></label>
+      </div>
+      <label class="field ${cs.guess ? "" : "hidden"}" id="ed_apWrap" style="margin:0"><span>Bonus for the actor, per right guess</span><input id="ed_actorPts" type="number" inputmode="numeric" min="0" max="10000" value="${cs.actorPts}">
+        <div class="hint">Rewards players whose photos are easy to read.</div></label></div>` : ""}
+    <div class="sect-row"><div class="sect">${K.items}</div><button class="btn small teal" id="ed_add">+ Add${kind === "stops" ? " stop" : ""}</button></div>
     <div id="edStops"></div>
     ${d.isNew ? "" : `<div class="danger-zone" id="edDanger"></div>`}`;
             $("#ed_status").value = m.status === "closed" ? "closed" : "open";
@@ -4230,7 +4918,27 @@
             $("#ed_home").oninput = e => { m.homeLabel = e.target.value; };
             $("#ed_status").onchange = e => { m.status = e.target.value; };
             $("#ed_public").onchange = e => { m.public = e.target.checked; };
-            $("#ed_add").onclick = () => openStopEditor(null);
+            $("#ed_add").onclick = () => {
+                if (kind === "stops") return openStopEditor(null);
+                d.stops.push({ id: newId("t"), name: "", points: kind === "collect" ? 10 : undefined });
+                renderEditorStops();
+                const all = $$("#edStops [data-iname]"); if (all.length) all[all.length - 1].focus();
+            };
+            $$("#editBody [data-kind]").forEach(b => b.onclick = () => {
+                const k = b.dataset.kind; if (k === kind) return;
+                d.byKind = d.byKind || {}; d.byKind[kind] = d.stops;
+                d.stops = d.byKind[k] || (k === "stops" ? [] : [{ id: newId("t"), name: "", points: k === "collect" ? 10 : undefined }]);
+                if (!m.name2 || Object.values(KINDS).some(v => v.accent === m.name2)) m.name2 = KINDS[k].accent;
+                m.kind = k; renderEditor(); syncId();
+            });
+            const setNum = (sel, key) => { const el = $(sel); if (el) el.oninput = e => { m[key] = e.target.value === "" ? undefined : parseFloat(e.target.value); }; };
+            setNum("#ed_max", "maxFinds"); setNum("#ed_n", "photosPerSet"); setNum("#ed_sets", "setsMax");
+            setNum("#ed_setPts", "setPts"); setNum("#ed_guessPts", "guessPts"); setNum("#ed_actorPts", "actorPts");
+            if ($("#ed_deal")) { $("#ed_deal").value = cs.deal; $("#ed_deal").onchange = e => { m.deal = e.target.value; renderEditorStops(); }; }
+            if ($("#ed_guess")) $("#ed_guess").onchange = e => {
+                m.guessing = e.target.checked;
+                $("#ed_gpWrap").classList.toggle("hidden", !m.guessing); $("#ed_apWrap").classList.toggle("hidden", !m.guessing);
+            };
             updateEditorPreview(); renderEditorStops(); renderDanger();
         }
         function updateEditorPreview() {
@@ -4241,8 +4949,27 @@
                 ? `Players open the hunt with this link: <b>${esc(gameLink(id || "…"))}</b>`
                 : `The link can't change after a hunt is made: <b>${esc(gameLink(id))}</b>`;
         }
+        // Things to find (Find as many) or topics (Picture Charades): a simple list typed in place
+        function renderEditorItems() {
+            const d = state.draft, k = kindOf(d.meta), collect = k === "collect";
+            const intro = collect
+                ? "Players choose one of these each time they post a find. One is often enough, like Birds. The number is its points per find."
+                : chSet(d.meta).deal === "choose" ? "Players pick one of these to act out."
+                    : "Each player is dealt one of these at random. With more players than topics, some players will share a topic.";
+            $("#edStops").innerHTML = `<p class="hint" style="margin:-4px 2px 10px">${intro}</p>` + (d.stops.length ? d.stops.map((t, i) => `<div class="item-row">
+        <div class="ir-top"><input data-iname="${i}" maxlength="80" value="${esc(t.name || "")}" placeholder="${collect ? "e.g. Birds" : "e.g. Jack and the Beanstalk"}" aria-label="${collect ? "Thing to find" : "Topic"} ${i + 1}">
+          ${collect ? `<input class="ir-pts" data-ipts="${i}" type="number" inputmode="numeric" min="0" max="10000" value="${typeof t.points === "number" ? t.points : ""}" placeholder="pts" aria-label="Points for each ${esc(t.name || "find")}">` : ""}
+          <button type="button" class="q-x" data-idel="${i}" aria-label="Remove ${esc(t.name || "this one")}">×</button></div>
+        <div class="ir-sub"><input data-isub="${i}" maxlength="${collect ? 140 : 200}" value="${esc(collect ? t.hint || "" : t.alt || "")}" placeholder="${collect ? "Tip for players (optional), e.g. Any bird counts" : "Also accept as a guess (optional), e.g. Jack & the Beanstalk, beanstalk"}" aria-label="${collect ? "Tip" : "Other accepted guesses"}"></div>
+      </div>`).join("") : `<div class="empty small">Nothing here yet. Tap <b>+ Add</b>.</div>`);
+            $$("#edStops [data-iname]").forEach(el => el.oninput = () => { d.stops[+el.dataset.iname].name = el.value; });
+            $$("#edStops [data-ipts]").forEach(el => el.oninput = () => { const v = parseInt(el.value, 10); d.stops[+el.dataset.ipts].points = isFinite(v) ? v : undefined; });
+            $$("#edStops [data-isub]").forEach(el => el.oninput = () => { d.stops[+el.dataset.isub][collect ? "hint" : "alt"] = el.value; });
+            $$("#edStops [data-idel]").forEach(b => b.onclick = () => { d.stops.splice(+b.dataset.idel, 1); renderEditorStops(); });
+        }
         function renderEditorStops() {
             const d = state.draft;
+            if (kindOf(d.meta) !== "stops") return renderEditorItems();
             const raw = Object.fromEntries(d.stops.map((s, i) => [s.id, { ...s, order: i }]));
             const built = buildStops(d.meta, raw);
             const homeLabel = d.meta.homeLabel || "home base";
@@ -4298,6 +5025,7 @@
             if (!String(m.name1 || "").trim()) return fail("Give the hunt a name.");
             if (!/^[a-z0-9-]{1,40}$/.test(id)) return fail("The link name can use lowercase letters, numbers and dashes.");
             if (d.isNew && state.gamesMeta[id]) return fail("Another hunt already uses that link name. Try a different one.");
+            if (kindOf(m) !== "stops") return saveItemsHunt(d, id, fail, btn);
             if (!d.stops.length) return fail("Add at least one stop.");
             const geo = num(m.geofence, NaN), ppm = num(m.ppm, NaN);
             if (!(geo >= 20 && geo <= 2000)) return fail("Unlock distance must be between 20 and 2,000 meters.");
@@ -4320,6 +5048,45 @@
             try {
                 await db.ref().update({ ["gameMeta/" + id]: meta, ["gameStops/" + id]: stops });
                 if (homeId !== m.homeId) toast(`Saved. ${d.stops[0].name} is the home base.`, 3500); else toast(d.duplicateOf ? "Copy saved. It has its own link to share with players." : "Hunt saved", 3500);
+                state.draft = null; openOrg();
+            } catch (err) {
+                fail(String(err.message || err).toLowerCase().includes("permission")
+                    ? "Firebase refused the save. Check that your account is an organizer and that the latest database.rules.json is published."
+                    : "Couldn't save: " + err.message);
+            }
+            btn.disabled = false; btn.textContent = "Save hunt";
+        }
+
+        // Saves a Find as many or Picture Charades hunt
+        async function saveItemsHunt(d, id, fail, btn) {
+            const m = d.meta, kind = kindOf(m), collect = kind === "collect";
+            const items = d.stops.map(t => ({ ...t, name: String(t.name || "").trim() })).filter(t => t.name);
+            if (!items.length) return fail(collect ? "Add at least one thing to find." : "Add at least one topic.");
+            const cs = chSet(m);
+            if (!collect && cs.guess && items.length < 2) return fail("Guessing needs at least two topics. Add another topic, or turn off guessing.");
+            const old = state.gamesMeta[id];
+            const meta = clean({
+                kind, name1: m.name1.trim(), name2: (m.name2 || "").trim(), tagline: (m.tagline || "").trim(),
+                homeLabel: "home base", geofence: 100, ppm: 10,
+                status: m.status === "closed" ? "closed" : "open", public: !!m.public,
+                owner: d.isNew ? uid() : (old && old.owner) || uid(),
+                created: d.isNew ? TS() : (old && old.created) || TS(), updated: TS(),
+                ...(collect ? { maxFinds: maxFinds(m) || undefined } : {
+                    photosPerSet: cs.n, deal: cs.deal, setsMax: cs.sets, guessing: cs.guess,
+                    setPts: cs.setPts, guessPts: cs.guessPts, actorPts: cs.actorPts
+                })
+            });
+            const stops = {};
+            items.forEach((t, i) => stops[t.id] = clean({
+                name: t.name.slice(0, 80), order: i,
+                points: collect ? clampInt(t.points, 0, 10000, 10) : undefined,
+                hint: collect ? (String(t.hint || "").trim().slice(0, 140) || undefined) : undefined,
+                alt: !collect ? (String(t.alt || "").trim().slice(0, 200) || undefined) : undefined
+            }));
+            btn.disabled = true; btn.textContent = "Saving…";
+            try {
+                await db.ref().update({ ["gameMeta/" + id]: meta, ["gameStops/" + id]: stops });
+                toast(d.duplicateOf ? "Copy saved. It has its own link to share with players." : "Hunt saved", 3500);
                 state.draft = null; openOrg();
             } catch (err) {
                 fail(String(err.message || err).toLowerCase().includes("permission")
@@ -4659,7 +5426,7 @@
         // ============================================================================
         // DEMO MODE: an in-browser stand-in for Firebase, saved in this browser
         // ============================================================================
-        const DEMO_KEY = "photohunt-demo-v1";
+        const DEMO_KEY = "photohunt-demo-v3";
         function makeFakeFirebase() {
             let saved = null;
             try { saved = JSON.parse(localStorage.getItem(DEMO_KEY) || "null"); } catch { }
@@ -4782,6 +5549,16 @@
             if (fb._fresh) {
                 w(`gameMeta/${g.id}`, { ...g.meta, owner: "seed_owner", created: Date.now() - 86400000 });
                 const so = {}; g.stops.forEach((s, i) => { const { id, ...r } = s; so[id] = { ...r, order: i }; });
+                // one stop of each unlock and question type, so the demo shows them all
+                so.ryman = { ...so.ryman, radius: 30, photo: "optional",
+                    q: { type: "mc", prompt: "What was the Ryman first built as?", options: ["A theater", "A church", "A train station"], answer: 1, must: true } };
+                so.parthenon = { ...so.parthenon, verify: "none", photo: "none", about: "Honor system: you can finish this stop from anywhere",
+                    q: { type: "tf", prompt: "Nashville's Parthenon is a full-scale replica of the one in Athens.", answer: true, must: true } };
+                so.cmhof = { ...so.cmhof, verify: "code", code: "GUITAR", about: "Indoor stop. The code word for this demo is GUITAR" };
+                so.wwii = { ...so.wwii, radius: 500,
+                    q: { type: "match", prompt: "Match each president to his Tennessee home.", pairs: [["Andrew Jackson", "The Hermitage"], ["James K. Polk", "Polk Place"], ["Andrew Johnson", "Greeneville"]], must: true } };
+                so.bna = { ...so.bna, radius: 1200,
+                    q: { type: "short", prompt: "What three-letter code does Nashville's airport use?", accept: ["bna"], must: true } };
                 w(`gameStops/${g.id}`, so);
                 // [player, stop, caption, minutes ago]
                 const posts = [
@@ -4812,17 +5589,59 @@
                     w(`${env}/posts/${id}`, { uid: who, username: u, locId: loc, caption: cap, lat: +(s.lat + j1).toFixed(6), lng: +(s.lng + j2).toFixed(6), acc: 8, ts: now - mins * 60000 });
                     w(`${env}/claims/${who}/${loc}`, id);
                 });
+                seedDemoNewKinds(w, now);
             }
             // sample photos aren't stored between visits, so draw them each time
-            const posts = fb._read(`${env}/posts`) || {};
-            for (const [id, p] of Object.entries(posts)) {
-                if (!id.startsWith("seed")) continue;
-                const s = fb._read(`gameStops/${g.id}/${p.locId}`) || defaults[p.locId];
-                if (!s) continue;
-                const hue = (+id.slice(4) * 47) % 360, sub = String(s.name).replace(/ \(.*\)/, "");
-                w(`${env}/thumbs/${id}`, demoPhoto(s.task || "Sample", sub, hue, 400));
-                w(`${env}/photos/${id}`, demoPhoto(s.task || "Sample", sub, hue, 900));
+            for (const gid of Object.keys(fb._read("gameMeta") || {})) {
+                const m = fb._read(`gameMeta/${gid}`) || {}, e = `games/${gid}/sandbox`;
+                const posts = fb._read(`${e}/posts`) || {};
+                for (const [id, p] of Object.entries(posts)) {
+                    if (!id.startsWith("seed")) continue;
+                    const s = fb._read(`gameStops/${gid}/${p.locId}`) || defaults[p.locId];
+                    if (!s) continue;
+                    const hue = (+id.replace(/\D/g, "") * 47) % 360;
+                    const [title, sub] = m.kind === "collect" ? [s.name, "Spotted by " + p.username]
+                        : m.kind === "charades" ? ["Scene " + (p.seq || 1), "Picture Charades"]
+                            : [s.task || "Sample", String(s.name).replace(/ \(.*\)/, "")];
+                    w(`${e}/thumbs/${id}`, demoPhoto(title, sub, hue, 400));
+                    w(`${e}/photos/${id}`, demoPhoto(title, sub, hue, 900));
+                }
             }
+        }
+        // Demo: a sample Find as many hunt and a sample Picture Charades hunt
+        function seedDemoNewKinds(w, now) {
+            const C = "birds-and-trucks", H = "history-charades";
+            w(`gameMeta/${C}`, { kind: "collect", name1: "Birds & Trucks", name2: "Count", tagline: "Photograph every bird and truck you spot around town. Each one scores.",
+                status: "open", owner: "seed_owner", created: now - 2 * 86400000, geofence: 100, ppm: 10, homeLabel: "home base" });
+            w(`gameStops/${C}`, { birds: { name: "Birds", points: 5, hint: "Any bird counts, even pigeons", order: 0 }, trucks: { name: "Trucks", points: 3, hint: "Pickups, food trucks, fire trucks…", order: 1 } });
+            [["mapnerd", "birds", "Heron at Shelby Bottoms!", 200], ["mapnerd", "birds", "Pigeon convention on Broadway.", 150], ["mapnerd", "trucks", "Taco truck. Lunch solved.", 120],
+             ["civics_kate", "trucks", "Fire truck parade!", 260], ["civics_kate", "trucks", "Monster truck at the fairgrounds.", 90], ["civics_kate", "birds", "Mockingbird, the state bird.", 70],
+             ["civics_kate", "birds", "Ducks at Centennial Park.", 40], ["ssed_dave", "birds", "Goose standing guard.", 30]]
+                .forEach(([u, t, cap, mins], i) => {
+                    const id = "seedc" + String(i).padStart(3, "0");
+                    w(`games/${C}/sandbox/posts/${id}`, { uid: "seed_" + u, username: u, locId: t, caption: cap, lat: +(36.1627 + Math.sin(i * 3.1) * 0.03).toFixed(6), lng: +(-86.7816 + Math.cos(i * 2.3) * 0.04).toFixed(6), acc: 8, ts: now - mins * 60000 });
+                });
+            w(`gameMeta/${H}`, { kind: "charades", name1: "Picture", name2: "Charades", tagline: "Act out your secret topic in 3 photos, then guess what everyone else acted out.",
+                status: "open", owner: "seed_owner", created: now - 3 * 86400000, geofence: 100, ppm: 10, homeLabel: "home base",
+                photosPerSet: 3, deal: "random", setsMax: 1, guessing: true, setPts: 30, guessPts: 10, actorPts: 5 });
+            w(`gameStops/${H}`, {
+                jack: { name: "Jack and the Beanstalk", alt: "jack & the beanstalk, beanstalk", order: 0 },
+                tea: { name: "The Boston Tea Party", alt: "boston tea party", order: 1 },
+                delaware: { name: "Washington Crossing the Delaware", alt: "crossing the delaware", order: 2 },
+                tortoise: { name: "The Tortoise and the Hare", alt: "tortoise and hare", order: 3 },
+                revere: { name: "Paul Revere's Ride", alt: "midnight ride of paul revere, paul revere", order: 4 },
+                pigs: { name: "The Three Little Pigs", alt: "three little pigs", order: 5 }
+            });
+            [["mapnerd", "tea", ["Step 1: buy a lot of tea.", "Step 2: dress for the occasion.", "Step 3: splash!"], 300],
+             ["civics_kate", "tortoise", ["The race begins.", "Someone took a nap…", "Slow and steady!"], 200],
+             ["ssed_dave", "pigs", ["Straw was a bad idea.", "Sticks, also bad."], 60]]
+                .forEach(([u, t, caps, mins], k) => caps.forEach((cap, i) => {
+                    const id = `seedh${k}${i}`;
+                    w(`games/${H}/sandbox/posts/${id}`, { uid: "seed_" + u, username: u, locId: t, seq: i + 1, caption: cap, lat: +(36.155 + k * 0.012 + i * 0.0006).toFixed(6), lng: +(-86.79 + k * 0.02 - i * 0.0005).toFixed(6), acc: 8, ts: now - (mins - i * 12) * 60000 });
+                }));
+            w(`games/${H}/sandbox/guesses/seed_mapnerd/tea/seed_civics_kate`, { ok: true, tries: 1, ts: now - 150 * 60000, username: "civics_kate" });
+            w(`games/${H}/sandbox/guesses/seed_civics_kate/tortoise/seed_mapnerd`, { ok: true, tries: 2, ts: now - 100 * 60000, username: "mapnerd" });
+            w(`games/${H}/sandbox/guesses/seed_mapnerd/tea/seed_honkytonk_hist`, { ok: false, tries: 1, ts: now - 90 * 60000, username: "honkytonk_hist" });
         }
 
         function prepDemoForm() {
