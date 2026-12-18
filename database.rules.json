@@ -1,0 +1,112 @@
+{
+  "rules": {
+    "usernames": {
+      ".read": true,
+      "$name": {
+        ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
+        ".validate": "newData.isString() && newData.val() === auth.uid && $name.matches(/^[a-z0-9_]{3,20}$/)"
+      }
+    },
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.child('username').isString() && root.child('usernames').child(newData.child('username').val().toLowerCase()).val() === auth.uid"
+      }
+    },
+    "organizers": {
+      ".read": "auth != null && auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com'",
+      "$ek": {
+        ".read": "auth != null && auth.token.email != null && auth.token.email.toLowerCase().replace('.', ',') === $ek",
+        ".write": "auth != null && auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com'",
+        ".validate": "newData.child('email').isString() && newData.child('email').val().length <= 120"
+      }
+    },
+    "gameMeta": {
+      ".read": true,
+      "$game": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'curbyalexander@gmail.com' || (root.child('organizers').child(auth.token.email.toLowerCase().replace('.', ',')).exists() && (data.child('owner').val() === auth.uid || (!data.exists() && newData.child('owner').val() === auth.uid))))",
+        ".validate": "$game.matches(/^[a-z0-9-]{1,40}$/) && newData.child('name1').isString() && newData.child('name1').val().length <= 40 && (newData.child('status').val() === 'open' || newData.child('status').val() === 'closed') && ((data.exists() && newData.child('owner').val() === data.child('owner').val()) || (!data.exists() && newData.child('owner').val() === auth.uid)) && (!newData.child('public').exists() || newData.child('public').isBoolean()) && (!newData.child('hidden').exists() || newData.child('hidden').isBoolean()) && (!newData.child('locked').exists() || newData.child('locked').isBoolean()) && (!newData.child('kind').exists() || newData.child('kind').val() === 'stops' || newData.child('kind').val() === 'collect' || newData.child('kind').val() === 'charades') && (!data.exists() || newData.child('kind').val() === data.child('kind').val())"
+      }
+    },
+    "gameStops": {
+      "$game": {
+        ".read": "(auth != null && (root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists() || (auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)) || root.child('gameMeta').child($game).child('public').val() === true",
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'curbyalexander@gmail.com' || (root.child('organizers').child(auth.token.email.toLowerCase().replace('.', ',')).exists() && (root.child('gameMeta').child($game).child('owner').val() === auth.uid || newData.parent().parent().child('gameMeta').child($game).child('owner').val() === auth.uid)))",
+        "$stop": {
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 80 && ((newData.child('lat').isNumber() && newData.child('lng').isNumber()) || (!newData.child('lat').exists() && (newData.parent().parent().parent().child('gameMeta').child($game).child('kind').val() === 'collect' || newData.parent().parent().parent().child('gameMeta').child($game).child('kind').val() === 'charades')))"
+        }
+      }
+    },
+    "games": {
+      "$game": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'curbyalexander@gmail.com' || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
+        "$env": {
+          ".validate": "$env === 'live' || $env === 'sandbox'",
+          "posts": {
+            ".read": "(auth != null && (root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists() || (auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)) || ($env === 'live' && root.child('gameMeta').child($game).child('public').val() === true)",
+            ".indexOn": [
+              "ts"
+            ],
+            "$pid": {
+              ".write": "auth != null && (!data.exists() || (!newData.exists() && data.child('uid').val() === auth.uid))",
+              ".validate": "(root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists()) && newData.child('uid').val() === auth.uid && newData.child('username').val() === root.child('users').child(auth.uid).child('username').val() && newData.child('locId').isString() && root.child('gameMeta').child($game).child('status').val() === 'open' && root.child('gameStops').child($game).child(newData.child('locId').val()).exists() && newData.child('ts').isNumber() && newData.child('ts').val() <= now && (!newData.child('caption').exists() || (newData.child('caption').isString() && newData.child('caption').val().length <= 140)) && (!newData.child('seq').exists() || newData.child('seq').isNumber()) && (root.child('gameMeta').child($game).child('kind').val() === 'collect' || root.child('gameMeta').child($game).child('kind').val() === 'charades' || newData.parent().parent().child('claims').child(auth.uid).child(newData.child('locId').val()).val() === $pid)"
+            }
+          },
+          "claims": {
+            ".read": "auth != null && (root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists() || (auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
+            "$uid": {
+              "$loc": {
+                ".write": "auth != null && auth.uid === $uid && (!data.exists() || !newData.exists())",
+                ".validate": "newData.isString() && newData.parent().parent().parent().child('posts').child(newData.val()).child('locId').val() === $loc"
+              }
+            }
+          },
+          "guesses": {
+            ".read": "(auth != null && (root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists() || (auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)) || ($env === 'live' && root.child('gameMeta').child($game).child('public').val() === true)",
+            "$actor": {
+              "$topic": {
+                "$guesser": {
+                  ".write": "auth != null && auth.uid === $guesser && $guesser !== $actor && (!data.exists() || data.child('ok').val() !== true)",
+                  ".validate": "newData.child('ok').isBoolean() && newData.child('tries').isNumber() && newData.child('tries').val() >= 1 && newData.child('tries').val() <= 3 && (!data.exists() || newData.child('tries').val() === data.child('tries').val() + 1) && newData.child('ts').isNumber() && newData.child('ts').val() <= now && newData.child('username').val() === root.child('users').child(auth.uid).child('username').val() && root.child('gameMeta').child($game).child('status').val() === 'open' && root.child('gameMeta').child($game).child('kind').val() === 'charades' && (root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists())"
+                }
+              }
+            }
+          },
+          "thumbs": {
+            ".read": "(auth != null && (root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists() || (auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)) || ($env === 'live' && root.child('gameMeta').child($game).child('public').val() === true)",
+            "$pid": {
+              ".write": "auth != null && (!data.exists() || (!newData.exists() && data.parent().parent().child('posts').child($pid).child('uid').val() === auth.uid))",
+              ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg') && newData.val().length < 80000 && newData.parent().parent().child('posts').child($pid).child('uid').val() === auth.uid"
+            }
+          },
+          "photos": {
+            ".read": "(auth != null && (root.child('gameMeta').child($game).child('locked').val() !== true || root.child('gameMembers').child($game).child(auth.uid).exists() || (auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)) || ($env === 'live' && root.child('gameMeta').child($game).child('public').val() === true)",
+            "$pid": {
+              ".write": "auth != null && (!data.exists() || (!newData.exists() && data.parent().parent().child('posts').child($pid).child('uid').val() === auth.uid))",
+              ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg') && newData.val().length < 600000 && newData.parent().parent().child('posts').child($pid).child('uid').val() === auth.uid"
+            }
+          }
+        }
+      }
+    },
+    "gameCodes": {
+      "$game": {
+        ".read": "auth != null && ((auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'curbyalexander@gmail.com' || (root.child('organizers').child(auth.token.email.toLowerCase().replace('.', ',')).exists() && (root.child('gameMeta').child($game).child('owner').val() === auth.uid || newData.parent().parent().child('gameMeta').child($game).child('owner').val() === auth.uid)))",
+        ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{3,20}$/)"
+      }
+    },
+    "gameMembers": {
+      "$game": {
+        ".read": "auth != null && ((auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
+        ".write": "auth != null && ((auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val() === root.child('gameCodes').child($game).val()"
+        }
+      }
+    }
+  }
+}
