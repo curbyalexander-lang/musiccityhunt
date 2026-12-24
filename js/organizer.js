@@ -182,7 +182,7 @@ function renderEditor() {
     </div>
     <div class="sect">Teams</div><div class="card" id="edTeams"></div>
     ${kind === "collect" ? `<div class="sect">Scoring</div><div class="card">
-      <label class="field" style="margin:0"><span>Most finds that count per player</span><input id="ed_max" type="number" inputmode="numeric" min="0" max="100000" value="${maxFinds(m) || ""}" placeholder="No limit">
+      <label class="field" style="margin:0"><span id="ed_maxLabel">Most finds that count per player</span><input id="ed_max" type="number" inputmode="numeric" min="0" max="100000" value="${maxFinds(m) || ""}" placeholder="No limit">
 <div class="hint">Leave blank for no limit. Each thing to find has its own points, set below.</div></label></div>` : ""}
     ${kind === "charades" ? `<div class="sect">Charades settings</div><div class="card">
       <div class="field-row">

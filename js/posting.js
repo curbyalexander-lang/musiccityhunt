@@ -33,7 +33,7 @@ function postSheetHead(s) {
     const photoStep = pending.step === "photo" && pending.photoMode !== "none";
     return `<div class="grab"></div>
     <h2>${esc(s.name)}</h2>
-    <div class="hint" style="font-size:14px">${s.head != null ? s.head : `${s.task && pending.photoMode !== "none" ? `Challenge: <b style="color:var(--coral-dk)">${esc(s.task)}</b> · ` : ""}worth ${s.points} pts`}</div>
+    <div class="hint" style="font-size:14px">${s.head != null ? s.head : `${s.task && pending.photoMode !== "none" ? `Challenge: <b style="color:var(--coral-dk)">${esc(s.task)}</b> · ` : ""}${teamHas(s.id) ? "your team already scored this stop" : `worth ${s.points} pts${teamAll() && s.head == null ? " once your whole team checks in" : ""}`}`}</div>
     ${step ? `<div class="step-pill">${step}</div>` : ""}
     ${state.practice ? `<div class="hint note-teal">Practice post: it stays on this phone, isn't scored, and no one else sees it.</div>` : ""}
     ${state.meta && state.meta.public && !state.practice && photoStep ? `<div class="hint note-gold">This hunt has a public page. Anyone with its link can see your photo, caption and username.</div>` : ""}`;
@@ -173,7 +173,7 @@ async function submitPost() {
                 : "Still finding your location, which this hunt uses to pin your photo on the map. Wait a moment and try again.";
             return;
         }
-        if (kind === "collect" && maxFinds() && state.myFinds >= maxFinds()) { errEl.textContent = `You've reached the limit of ${maxFinds()} finds.`; return; }
+        if (kind === "collect" && maxFinds() && findsUsed() >= maxFinds()) { errEl.textContent = `${sharedLimit() ? "Your team has" : "You've"} reached the limit of ${maxFinds()} finds.`; return; }
         if (kind === "charades") {
             const st = myCharades();
             if (!st.topic || st.topic.id !== s.id) { errEl.textContent = "Your topic changed. Close this and check the Hunt tab."; return; }
@@ -230,13 +230,14 @@ async function submitPost() {
         if (thumb) thumbCache.set(state.gameId + "/" + id, Promise.resolve(thumb));
         const seqNow = pending.seq;
         closeSheet();
-        if (kind === "collect") toast(`+${s.points} points! Keep looking.`);
+        const late = teamOnce() && (state.noPts.has(id) || state.noPts.has(me + "|" + s.id));
+        if (kind === "collect") toast(late ? "Posted. Your team had already reached its limit." : `+${s.points} points! Keep looking.`);
         else if (kind === "charades") {
             const n = chSet().n, st = state.sets.find(x => x.uid === me && x.topicId === s.id);
             const have = st ? st.filled : 0;
-            toast(have >= n ? `Set finished! +${s.points} points` : `Photo ${seqNow} of ${n} saved`, 3000);
+            toast(have >= n ? (late ? "Set finished! Your team already scored this topic." : `Set finished! +${s.points} points`) : `Photo ${seqNow} of ${n} saved`, 3000);
         }
-        else toast(`+${s.points} points at ${s.name}!`);
+        else toast(teamAll() ? checkInToast(s) : late ? `Posted at ${s.name}. Your team already scored this stop.` : `+${s.points} points at ${s.name}!`);
     } catch (err) {
         errEl.textContent = String(err.message || err).toLowerCase().includes("permission")
             ? "That post was refused. You may have already posted here, or the hunt may be closed."
@@ -253,7 +254,7 @@ function openAccount() {
     ${myTeam() ? `<div style="margin-top:8px">${teamChip(myTeam())}</div>` : ""}
     <div class="stats" style="margin:16px 0">
       <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${state.myPts}</div><div class="l" style="color:var(--muted)">${ptsLabel()}</div></div>
-      <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${gameKind() === "collect" ? state.myFinds : gameKind() === "charades" ? state.mySets : state.myFound.size}</div><div class="l" style="color:var(--muted)">${gameKind() === "collect" ? "Finds" : gameKind() === "charades" ? "Sets done" : "Stops found"}</div></div>
+      <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${gameKind() === "collect" ? findsUsed() : gameKind() === "charades" ? state.mySets : state.myFound.size}</div><div class="l" style="color:var(--muted)">${gameKind() === "collect" ? (sharedLimit() ? "Team finds" : "Finds") : gameKind() === "charades" ? "Sets done" : "Stops found"}</div></div>
     </div>
     <div class="stack">
       <button class="btn ghost" id="acSwitch">Switch hunt</button>

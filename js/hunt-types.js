@@ -120,7 +120,7 @@ function myCharades() {
 
 // ---------------- Hunt tab ----------------
 function renderHuntCollect() {
-    const open = isOpen(), cap = maxFinds(), full = !!cap && state.myFinds >= cap;
+    const open = isOpen(), cap = maxFinds(), used = findsUsed(), full = !!cap && used >= cap;
     $("#tab-hunt").innerHTML = `<div class="wrap">
     <div class="dash">
       <div class="hello">Find as many as you can</div>
@@ -128,10 +128,10 @@ function renderHuntCollect() {
       ${teamDash()}
       <div class="stats">
 <div class="stat"><div class="n">${state.myPts}</div><div class="l">${ptsLabel()}</div></div>
-<div class="stat"><div class="n">${cap ? `${state.myFinds}/${cap}` : state.myFinds}</div><div class="l">Finds</div></div>
+<div class="stat"><div class="n">${cap ? `${used}/${cap}` : used}</div><div class="l">${sharedLimit() ? "Team finds" : "Finds"}</div></div>
 <div class="stat"><div class="n">${shownRank() ? "#" + shownRank() : "—"}</div><div class="l">${rankLabel()}</div></div>
       </div>
-      ${cap ? `<div class="bar"><i style="width:${Math.round(100 * Math.min(1, state.myFinds / cap))}%"></i></div>` : ""}
+      ${cap ? `<div class="bar"><i style="width:${Math.round(100 * Math.min(1, used / cap))}%"></i></div>` : ""}
     </div>
     ${teamCard()}
     <div class="sect">What to find</div>
@@ -150,8 +150,8 @@ function renderHuntCollect() {
       </div>`;
     }).join("") : `<div class="empty small">The organizer hasn't added anything to find yet.</div>`}
     <p class="hint" style="text-align:center;margin-top:16px">${!open ? "This hunt is closed, so posting is turned off."
-            : full ? `You've reached the limit of ${cap} finds. Nice work!`
-                : `Each photo counts as one find and is pinned on the map where you take it.${cap ? ` Up to ${cap} finds count.` : ""} Organizers can remove repeats.`}</p>
+            : full ? `${sharedLimit() ? "Your team has" : "You've"} reached the limit of ${cap} finds. Nice work!`
+                : `Each photo counts as one find and is pinned on the map where you take it.${cap ? ` Up to ${cap} finds count${sharedLimit() ? " for your team" : ""}.` : ""} Organizers can remove repeats.`}</p>
   </div>`;
     wireTeamCard();
     $$("#tab-hunt [data-find]").forEach(b => b.onclick = () => openFind(state.stopById[b.dataset.find]));
@@ -201,7 +201,7 @@ function renderHuntCharades() {
     ${cs.guess ? `<div class="practice-card"><div><b>Guess the others.</b> ${toGuess ? `${plural(toGuess, "set")} waiting for your guess.` : open ? "No sets to guess right now. Check back soon." : "Guessing is over."}
       A right guess is worth ${cs.guessPts} pts${cs.actorPts ? `, and earns the actor ${cs.actorPts}` : ""}. You get ${GUESS_TRIES} tries per set.${state.myGuessed ? ` You've guessed ${state.myGuessed} so far.` : ""}</div>
       ${toGuess ? `<button type="button" class="btn small teal" data-gofeed>Guess</button>` : ""}</div>` : ""}
-    <p class="hint" style="text-align:center;margin-top:16px">${open ? `Each finished set is worth ${cs.setPts} pts. Every photo is pinned on the map where you take it.` : "This hunt is closed, so posting is turned off."}</p>
+    <p class="hint" style="text-align:center;margin-top:16px">${open ? `Each finished set is worth ${cs.setPts} pts.${teamOnce() ? " " + onceRule() : ""} Every photo is pinned on the map where you take it.` : "This hunt is closed, so posting is turned off."}</p>
   </div>`;
     const st2 = st;
     wireTeamCard();
@@ -244,18 +244,18 @@ function renderFeedCharades() {
         const tries = num(g && g.tries, 0);
         let guess = "";
         if (cs.guess && s.counted) {
-            if (mine) guess = `<div class="guess"><div class="g-note" style="margin:0">${s.guessedBy ? `${plural(s.guessedBy, "player")} guessed it${cs.actorPts ? ` (+${s.guessedBy * cs.actorPts} pts for you)` : ""}.` : "No one has guessed it yet."}</div></div>`;
-            else if (g && g.ok === true) guess = `<div class="guess"><span class="g-ok">✓ You guessed it! +${cs.guessPts}</span></div>`;
+            if (mine) guess = `<div class="guess"><div class="g-note" style="margin:0">${s.guessedBy ? `${plural(s.guessedBy, "player")} guessed it${cs.actorPts ? ` (+${(teamOnce() && myTeam() ? s.paidGuesses : s.guessedBy) * cs.actorPts} pts for you)` : ""}.` : "No one has guessed it yet."}</div></div>`;
+            else if (g && g.ok === true) guess = `<div class="guess"><span class="g-ok">✓ You guessed it!${state.noPts.has(s.key + "|" + me) ? " Your team already had it." : " +" + cs.guessPts}</span></div>`;
             else if (state.spectator) guess = open ? `<div class="guess"><div class="g-note" style="margin:0">Players are guessing this one in the app.</div></div>` : "";
             else if (tries >= GUESS_TRIES) guess = `<div class="guess"><div class="g-note" style="margin:0">Out of guesses. It was <b>${esc(t.name)}</b>.</div></div>`;
             else if (open && !shown) guess = `<div class="guess"><form data-guess="${esc(s.key)}"><input maxlength="80" placeholder="What are they acting out?" aria-label="Your guess" autocomplete="off"><button class="btn small teal" type="submit">Guess</button></form>
-  <div class="g-note">${tries ? `Not quite. ${plural(GUESS_TRIES - tries, "try", "tries")} left.` : `${GUESS_TRIES} tries. A right guess is worth ${cs.guessPts} pts.`}${mod ? ` <button type="button" class="linkbtn" data-reveal="${esc(s.key)}">Organizer: show the topic</button>` : ""}</div></div>`;
+  <div class="g-note">${tries ? `Not quite. ${plural(GUESS_TRIES - tries, "try", "tries")} left.` : `${GUESS_TRIES} tries. ${teamGuessed(s) ? "Your team already guessed this one, so it won't add points." : `A right guess is worth ${cs.guessPts} pts.`}`}${mod ? ` <button type="button" class="linkbtn" data-reveal="${esc(s.key)}">Organizer: show the topic</button>` : ""}</div></div>`;
         }
         const caps = s.slots.map((p, i) => p && p.caption ? `<div><b>${i + 1}</b>${esc(p.caption)}</div>` : "").join("");
         return `<div class="post">
       <div class="hd">${avatar(s)}
 <div class="who"><div class="nm">${esc(s.username)}${teamTag(s.uid)}</div><div class="sub">${shown ? `acted out <b>${esc(t.name)}</b>` : "What are they acting out?"} · ${ago(s.doneTs || s.last)}</div></div>
-${s.complete ? (s.counted ? `<div class="plus">+${cs.setPts}</div>` : "") : `<span class="chip practice-chip">${s.filled} of ${cs.n}</span>`}
+${s.complete ? (s.counted && !state.noPts.has(s.key) ? `<div class="plus">+${cs.setPts}</div>` : "") : `<span class="chip practice-chip">${s.filled} of ${cs.n}</span>`}
 ${mine ? `<button class="linkbtn danger-link rm" data-rmset="${esc(s.key)}">Delete</button>`
                 : mod ? `<button class="linkbtn danger-link rm" data-rmset="${esc(s.key)}">Remove</button>` : ""}</div>
       <div class="set-ph" style="grid-template-columns:repeat(${Math.min(cs.n, 3)},1fr)">${s.slots.map((p, i) => p
@@ -263,7 +263,7 @@ ${mine ? `<button class="linkbtn danger-link rm" data-rmset="${esc(s.key)}">Dele
             : `<div class="ph empty-slot"></div>`).join("")}</div>
       ${caps ? `<div class="caps">${caps}</div>` : ""}
       ${guess}
-      ${state.confirmRm === s.key ? `<div class="confirm"><span>${mine ? "Delete your whole set? You'll lose its points, and you can act this topic out again." : "Remove this set for everyone? The player loses its points."}</span>
+      ${state.confirmRm === s.key ? `<div class="confirm"><span>${mine ? "Delete your whole set? You'll lose any points it scored, and you can act this topic out again." : "Remove this set for everyone? The player loses any points it scored."}</span>
 <button class="btn small danger" data-rmsetyes="${esc(s.key)}">${mine ? "Delete" : "Remove"}</button><button class="btn small ghost" data-rmno>Keep</button></div>` : ""}
     </div>`;
     }).join("")}</div>`;
@@ -286,10 +286,10 @@ async function submitGuess(s, text) {
     const t = state.stopById[s.topicId], cs = chSet(), g = myGuess(s);
     const tries = num(g && g.tries, 0) + 1;
     if (!t || (g && g.ok === true) || tries > GUESS_TRIES) return;
-    const ok = guessMatches(text, t);
+    const ok = guessMatches(text, t), late = teamGuessed(s);
     try {
         await db.ref(`${envPath()}/guesses/${s.uid}/${s.topicId}/${uid()}`).set({ ok, tries, ts: TS(), username: state.profile.username });
-        toast(ok ? `Yes! It was ${t.name}. +${cs.guessPts} pts` : tries >= GUESS_TRIES ? `Not quite. It was ${t.name}.` : `Not quite. ${plural(GUESS_TRIES - tries, "try", "tries")} left.`, 3500);
+        toast(ok ? `Yes! It was ${t.name}.${late ? " Your team already had it." : ` +${cs.guessPts} pts`}` : tries >= GUESS_TRIES ? `Not quite. It was ${t.name}.` : `Not quite. ${plural(GUESS_TRIES - tries, "try", "tries")} left.`, 3500);
     } catch (err) {
         toast(String(err.message || err).toLowerCase().includes("permission")
             ? "Firebase didn't allow that guess. The latest database.rules.json may not be published yet."

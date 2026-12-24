@@ -316,9 +316,11 @@ function renderHunt() {
   ${s.about ? `<div class="about">${esc(s.about)}</div>` : ""}
   ${s.task && s.photo !== "none" ? `<span class="task">📸 ${esc(s.task)}</span>` : ""}
   ${hasQ(s) ? `<span class="task qchip">❓ ${Q_LABEL[s.q.type]}</span>` : ""}
+  ${!f && teamHas(s.id) ? `<div class="unlock-hint"><b>Your team already scored this stop.</b> You can still post, but it won't add points.</div>` : ""}
+  ${teamStopLine(s) ? `<div class="unlock-hint">${teamStopLine(s)}</div>` : ""}
   <div class="unlock-hint">${unlockMode(s) === "none" ? "No location check" : unlockMode(s) === "code" ? `Unlocks within ${fmtRadius(stopRadius(s))}, or with a code word posted there` : `Unlocks within ${fmtRadius(stopRadius(s))}`}</div>
   <div class="meta">
-    ${f ? `<span class="badge found">✓ Found · +${s.points}</span>`
+    ${f ? `<span class="badge found">${foundBadge(s, f)}</span>`
             : pFound.has(s.id) ? `<span class="badge practice">✓ Practice</span>`
             : near && canPost ? `<button class="btn small teal" data-post="${esc(s.id)}">${state.practice ? "Practice post" : hasQ(s) ? "Start" : "Post here"}</button>`
             : unlockMode(s) === "code" && canPost ? `<button class="btn small ghost" data-code="${esc(s.id)}">Enter code</button>`
@@ -358,7 +360,7 @@ function renderFeed() {
         return `<div class="post">
       <div class="hd">${avatar(p)}
 <div class="who"><div class="nm">${esc(p.username)}${teamTag(p.uid)}</div><div class="sub">${esc(postLabel(p))} · ${ago(p.ts)}</div></div>
-${p.practice ? `<span class="chip practice-chip">Practice</span>` : collect && !state.counted.has(p.id) ? "" : `<div class="plus">+${s.points}</div>`}
+${p.practice ? `<span class="chip practice-chip">Practice</span>` : teamAll() ? (teamOf(p.uid) ? `<span class="chip ${state.noPts.has(p.id) ? "kind" : "open"}">${checkedIn(teamOf(p.uid), p.locId)} of ${teamOf(p.uid).members.length} here</span>` : "") : (collect && !state.counted.has(p.id)) || state.noPts.has(p.id) ? "" : `<div class="plus">+${s.points}</div>`}
 ${mine ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Delete</button>`
       : mod ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Remove</button>` : ""}</div>
       ${p.noPhoto ? `<div class="no-photo">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="ph" data-thumb="${esc(p.id)}"></div>`}
@@ -366,9 +368,9 @@ ${mine ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Delete</
       ${p.answer && (mine || mod) ? `<div class="answer-txt"><b>${mine ? "Your answer" : "Answer"}:</b> ${esc(p.answer)}</div>` : ""}
       ${p.caption ? `<div class="cap">${esc(p.caption)}</div>` : ""}
       ${state.confirmRm === p.id ? (mine
-  ? `<div class="confirm"><span>${p.practice ? "Delete this practice post? You'll get that practice post back." : collect ? `Delete this find? You'll lose its ${s.points} points.` : `Delete your post? You'll lose its ${s.points} points, and you can post at this stop again.`}</span>
+  ? `<div class="confirm"><span>${p.practice ? "Delete this practice post? You'll get that practice post back." : teamAll() ? "Delete your post? This stop won't count for your team until you post here again." : state.noPts.has(p.id) ? "Delete your post? It isn't scoring any points." : collect ? `Delete this find? You'll lose its ${s.points} points.` : `Delete your post? You'll lose its ${s.points} points, and you can post at this stop again.`}</span>
 <button class="btn small danger" data-rmyes="${esc(p.id)}">Delete</button><button class="btn small ghost" data-rmno>Keep</button></div>`
-  : `<div class="confirm"><span>Remove this post for everyone? The player loses its points.</span>
+  : `<div class="confirm"><span>Remove this post for everyone?${teamAll() ? " This stop won't count for their team until they post here again." : state.noPts.has(p.id) ? "" : " The player loses its points."}</span>
 <button class="btn small danger" data-rmyes="${esc(p.id)}">Remove</button><button class="btn small ghost" data-rmno>Keep</button></div>`) : ""}
     </div>`;
     }).join("")}</div>`;

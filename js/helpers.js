@@ -116,6 +116,7 @@ const state = {
     revealed: new Set(),                 // charades sets an organizer chose to peek at on this phone
     // team mode: who is on which team, and team scores
     roster: {}, rosterLoaded: false, rosterFor: null, teamById: {}, teamBoard: [], myTeamRank: null, myTeamPts: 0,
+    noPts: new Set(),   // posts, sets and guesses that score nothing because a teammate got there first
     teamAsked: null, teamBusy: false, teamFailed: null,
     access: new Set()                    // hunts with a join code that this player has joined
 };

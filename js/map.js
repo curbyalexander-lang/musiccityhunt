@@ -140,7 +140,7 @@ function updateMapLayers() {
         if (unlockMode(s) !== "none") L.circle([s.lat, s.lng], { radius: stopRadius(s), color: f ? "#1f8a84" : "#e2553b", weight: 1, fillOpacity: .07, dashArray: unlockMode(s) === "code" ? "5 5" : null, interactive: false }).addTo(stopLayer);
         const sm = L.marker([s.lat, s.lng], { icon: stopIcon(s, f), zIndexOffset: 500 }).addTo(stopLayer);
         if (!SHOW_TILES) sm.bindTooltip(s.name.replace(/ \(.*\)/, ""), { permanent: true, direction: "right", offset: [14, -18], className: "stop-label" });
-        sm.bindPopup(`<div class="pop-nm">${esc(s.name)}</div><div class="pop-sub">${s.points} pts${s.task ? " · " + esc(s.task) : ""}<br>${counts[s.id] || 0} post${counts[s.id] === 1 ? "" : "s"} so far</div><a href="${dirUrl(s)}" target="_blank" rel="noopener">Directions ›</a>`);
+        sm.bindPopup(`<div class="pop-nm">${esc(s.name)}</div><div class="pop-sub">${s.points} pts${s.task ? " · " + esc(s.task) : ""}<br>${counts[s.id] || 0} post${counts[s.id] === 1 ? "" : "s"} so far${teamStopLine(s) ? "<br>" + teamStopLine(s) : ""}</div><a href="${dirUrl(s)}" target="_blank" rel="noopener">Directions ›</a>`);
     });
     // Dots closer than about a fingertip on screen are drawn as one numbered circle.
     // Tapping it lists those posts. Groups are recalculated every time the zoom changes.
