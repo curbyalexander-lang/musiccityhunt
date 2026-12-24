@@ -124,17 +124,18 @@ const activityId = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b =
 let act = null;   // the activity being built
 async function openActivityBuilder(gid) {
     const m = state.gamesMeta[gid]; if (!m) return;
-    const b = act = { gid, meta: m, kind: kindOf(m), band: "middle", mode: "paper", question: "", posts: [], on: new Set(), caps: {}, touched: false,
-        show: 24, opts: { captions: true, names: false, answers: false, map: kindOf(m) === "stops" }, links: {}, images: new Map() };
+    const b = act = { gid, meta: m, kind: kindOf(m), type: "photos", places: new Set(), routesOn: null, roster: {}, band: "middle", mode: "paper", question: "", posts: [], on: new Set(), caps: {}, touched: false,
+        show: 24, opts: { captions: true, names: false, answers: false, about: false, map: kindOf(m) === "stops" }, links: {}, images: new Map() };
     show("screen-act");
-    $("#actBody").innerHTML = `<div class="empty small">Loading the hunt's photos…</div>`; $("#actBar").classList.add("hidden");
+    $("#actBody").innerHTML = `<div class="empty small">Loading the hunt…</div>`; $("#actBar").classList.add("hidden");
     try {
-        const [stops, posts, links] = await Promise.all([
+        const [stops, posts, links, roster] = await Promise.all([
             db.ref("gameStops/" + gid).once("value"), db.ref(envPath(gid) + "/posts").once("value"),
-            db.ref("gameActivities/" + gid).once("value").catch(() => null)   // refused until the newest rules are published
+            db.ref("gameActivities/" + gid).once("value").catch(() => null),   // refused until the newest rules are published
+            teamMode(m) ? db.ref(envPath(gid) + "/roster").once("value").catch(() => null) : null
         ]);
         if (act !== b) return;
-        b.stops = stops.val() || {}; b.links = (links && links.val()) || {};
+        b.stops = stops.val() || {}; b.links = (links && links.val()) || {}; b.roster = (roster && roster.val()) || {};
         const n = chSet(m).n;
         b.posts = Object.entries(posts.val() || {}).map(([id, p]) => ({ ...p, id })).filter(p => b.stops[p.locId])
             .sort((x, y) => num(x.ts, 0) - num(y.ts, 0));
@@ -142,10 +143,12 @@ async function openActivityBuilder(gid) {
             p.label = b.stops[p.locId].name + (b.kind === "charades" && p.seq ? ` (photo ${p.seq} of ${n})` : "");
             b.caps[p.id] = p.caption || "";
         });
-        b.question = ACT_QUESTIONS[b.kind][b.band][0];
-        actPick(); renderActivityBuilder();
+        if (b.posts.length < ACT_MIN && b.kind === "stops") b.type = "where";   // map activities work before anyone has played
+        b.question = actSuggestions(b)[0];
+        actPick(); geoPick(b); renderActivityBuilder();
     } catch (err) {
-        if (act === b) $("#actBody").innerHTML = `<div class="empty small">The hunt's photos didn't load. Check your connection, go back and try again.</div>`;
+        console.error("Export activity:", err);
+        if (act === b) $("#actBody").innerHTML = `<div class="empty small">The hunt didn't load. Check your connection, go back and try again.</div>`;
     }
 }
 // Chooses a starting set of photos, spread evenly over the hunt's stops, things or topics
@@ -161,26 +164,34 @@ function actPick() {
 }
 function renderActivityBuilder() {
     const b = act, body = $("#actBody"), shots = b.posts.filter(p => !p.noPhoto).length;
-    $("#actBar").classList.toggle("hidden", b.posts.length < ACT_MIN);
-    if (b.posts.length < ACT_MIN) {
-        body.innerHTML = `<h2 class="act-h">Export activity</h2><div class="empty small">This hunt has ${plural(b.posts.length, "post")} so far. An activity needs at least ${ACT_MIN}, so come back once people have played.</div>${actLinksHTML()}`;
-        wireActLinks(); return;
+    const geo = isGeo(b), few = (!geo || b.kind === "collect") && b.posts.length < ACT_MIN, types = Object.entries(ACT_TYPES).filter(([, t]) => t.kinds.includes(b.kind));
+    const typePick = types.length < 2 ? "" : `<div class="sect">Type of activity</div><div class="kind-pick act-types">${types.map(([k, t]) => `<button type="button" data-type="${k}" class="${b.type === k ? "on" : ""}" aria-pressed="${b.type === k}"><b>${t.label}</b><small>${t.blurb}</small></button>`).join("")}</div>
+      ${b.kind === "collect" ? `<p class="hint act-under">Best route and Site a new stop need set stops, so they're only for scavenger hunts.</p>` : ""}`;
+    const wireTypes = () => $$("#actBody [data-type]").forEach(x => x.onclick = () => {
+        const was = actSuggestions(b); b.type = x.dataset.type;
+        if (!b.question.trim() || was.includes(b.question.trim())) b.question = actSuggestions(b)[0];
+        geoPick(b); b.placesTouched = false; b.routesOn = null; redrawKeeping(`[data-type="${b.type}"]`);
+    });
+    $("#actBar").classList.toggle("hidden", few);
+    if (few) {
+        body.innerHTML = `<h2 class="act-h">Export activity</h2>${actLinksHTML()}${typePick}<div class="empty small">This hunt has ${plural(b.posts.length, "post")} so far. This activity needs at least ${ACT_MIN}, so come back once people have played.</div>`;
+        wireActLinks(); wireTypes(); return;
     }
-    const sugg = ACT_QUESTIONS[b.kind][b.band], hasAnswers = b.posts.some(p => p.answer);
+    const sugg = actSuggestions(b), hasAnswers = b.posts.some(p => p.answer);
     const seg = (key, items) => `<div class="seg act-seg" role="group">${items.map(([v, l]) => `<button type="button" data-${key}="${v}" class="${b[key] === v ? "on" : ""}" aria-pressed="${b[key] === v}">${l}</button>`).join("")}</div>`;
     const check = (k, html) => `<label class="check"><input type="checkbox" data-opt="${k}" ${b.opts[k] ? "checked" : ""}><span>${html}</span></label>`;
     body.innerHTML = `<h2 class="act-h">Export activity</h2>
-    <p class="hint act-intro">Students sort photos from <b>${esc(nameText(b.meta))}</b> to find patterns, ask questions about them, then answer a big question with photos as evidence.</p>
-    ${actLinksHTML()}
+    <p class="hint act-intro">Turn <b>${esc(nameText(b.meta))}</b> into a follow-up lesson.${b.kind === "charades" ? " Picture Charades photos aren't tied to a place, so the map activities are only for other hunts." : ""}</p>
+    ${actLinksHTML()}${typePick}
     <div class="sect">Grade level</div>${seg("band", Object.entries(ACT_BANDS).map(([k, v]) => [k, v.label]))}
     <p class="hint act-under">This sets the wording and how much support students get.</p>
     <div class="sect">Students work on</div>${seg("mode", [["paper", "Paper"], ["device", "A device"]])}
-    <p class="hint act-under">${b.mode === "paper" ? "Makes a teacher guide, a map and photo cards to share, and pages for students to write on."
+    <p class="hint act-under">${b.mode === "paper" ? `Makes a teacher guide${geo ? "" : ", a map and photo cards to share,"} and pages for students to write on.`
             : "Makes a link students open on a phone, tablet or computer. They don't sign in. Their work saves only on their own device, and they hand it in as a PDF or copied text."}</p>
     <div class="sect">Big question</div><div class="card">
       <label class="field" style="margin:0"><span>The question students answer at the end</span><textarea id="actQ" rows="2" maxlength="${ACT_Q_MAX}">${esc(b.question)}</textarea></label>
       <div class="act-sugg"><span class="hint">Or use one of these:</span>${sugg.map((q, i) => `<button type="button" data-sq="${i}">${esc(q)}</button>`).join("")}</div></div>
-    <div class="sect">What to include</div><div class="card act-opts">
+    ${geo ? geoOptionsHTML(b) : `<div class="sect">What to include</div><div class="card act-opts">
       ${check("captions", "<b>Captions.</b> You can edit them under each photo below.")}
       ${check("map", b.kind === "stops" ? "<b>Map</b> of the stops in the photos." : "<b>Map</b> of where the photos were taken, to the nearest 100 meters or so. Leave it off if students took photos at home.")}
       ${hasAnswers ? check("answers", "<b>Answers</b> to the stops' questions. Players can't see each other's answers in the hunt.") : ""}
@@ -189,15 +200,16 @@ function renderActivityBuilder() {
     <div class="sect-row"><div class="sect">Photos</div><span class="hint" id="actCount" style="margin:0"></span></div>
     <p class="hint act-under">Tap a photo to add it or leave it out. ${shots ? "Look for faces, names or anything else you don't want to share." : "This hunt's posts have no photos."}</p>
     <div class="act-pick" id="actPick"></div>
-    ${b.posts.length > b.show ? `<button type="button" class="btn ghost" id="actMore">Show more photos</button>` : ""}`;
+    ${b.posts.length > b.show ? `<button type="button" class="btn ghost" id="actMore">Show more photos</button>` : ""}`}`;
     $$("#actBody [data-band]").forEach(x => x.onclick = () => {
-        const was = ACT_QUESTIONS[b.kind][b.band]; b.band = x.dataset.band;
-        if (!b.question.trim() || was.includes(b.question.trim())) b.question = ACT_QUESTIONS[b.kind][b.band][0];
-        if (!b.touched) actPick();
+        const was = actSuggestions(b); b.band = x.dataset.band;
+        if (!b.question.trim() || was.includes(b.question.trim())) b.question = actSuggestions(b)[0];
+        if (!b.touched) { actPick(); b.order = null; }
+        if (!b.placesTouched) { geoPick(b); b.routesOn = null; }
         renderActivityBuilder();
     });
     $$("#actBody [data-mode]").forEach(x => x.onclick = () => { b.mode = x.dataset.mode; renderActivityBuilder(); });
-    $$("#actBody [data-opt]").forEach(x => x.onchange = () => { b.opts[x.dataset.opt] = x.checked; if (x.dataset.opt === "captions") drawActPick(); });
+    $$("#actBody [data-opt]").forEach(x => x.onchange = () => { b.opts[x.dataset.opt] = x.checked; if (x.dataset.opt === "captions") drawActPick(); if (geo && x.dataset.opt === "names") redrawKeeping('[data-opt="names"]'); });
     $$("#actBody [data-sq]").forEach(x => x.onclick = () => { b.question = sugg[+x.dataset.sq]; $("#actQ").value = b.question; });
     $("#actQ").oninput = e => { b.question = e.target.value; };
     if ($("#actMore")) $("#actMore").onclick = () => { b.show += 24; $("#actMore").classList.toggle("hidden", b.posts.length <= b.show); drawActPick(); };
@@ -206,7 +218,7 @@ function renderActivityBuilder() {
     $("#actTry").classList.toggle("hidden", b.mode === "paper");
     $("#actGo").onclick = () => b.mode === "paper" ? actPaper() : actPublish();
     $("#actTry").onclick = actPreview;
-    wireActLinks(); drawActPick();
+    wireActLinks(); wireTypes(); if (geo) wireGeoOptions(b); else drawActPick();
 }
 function drawActPick() {
     const b = act;
@@ -249,6 +261,7 @@ async function actPhoto(b, pid) {
 // Checks the choices and gathers everything the activity shows. Returns null if something needs fixing.
 async function actCollect() {
     const b = act, err = $("#actErr"); err.textContent = "";
+    if (isGeo(b)) return geoCollect(b);
     const chosen = b.posts.filter(p => b.on.has(p.id));
     if (!b.question.trim()) { err.textContent = "Add a big question."; return null; }
     if (chosen.length < ACT_MIN) { err.textContent = `Choose at least ${ACT_MIN} photos.`; return null; }
@@ -273,7 +286,7 @@ async function actCollect() {
             }));
         }
         if (missed) { err.textContent = `${plural(missed, "photo")} didn't load. Check your connection and try again, or leave ${missed === 1 ? "it" : "them"} out.`; return null; }
-        return { game: b.gid, kind: b.kind, title: nameText(b.meta).slice(0, 80), band: b.band, question: b.question.trim(), map: b.opts.map, items };
+        return { game: b.gid, kind: b.kind, type: "photos", title: nameText(b.meta).slice(0, 80), band: b.band, question: b.question.trim(), map: b.opts.map, items };
     } finally { btns.forEach(x => x.disabled = false); btns[0].textContent = label; }
 }
 async function actPaper() {
@@ -287,12 +300,13 @@ async function actPreview() {
 async function actPublish() {
     const b = act, a = await actCollect(); if (!a) return;
     const aid = activityId(), btn = $("#actGo"); btn.disabled = true; btn.textContent = "Saving…";
-    const info = { band: a.band, question: a.question, count: a.items.length, created: TS() };
+    const info = { type: actType(a), band: a.band, question: a.question, count: a.items.length, created: TS() };
     try {
         await db.ref().update({ ["activities/" + aid]: { ...a, created: TS() }, [`gameActivities/${b.gid}/${aid}`]: info });
         b.links[aid] = { ...info, created: Date.now() };
         if (act !== b) return;
         renderActivityBuilder(); $("#actBody").parentElement.scrollTop = 0;
+        btn.disabled = false;
         toast(await copyText(activityLink(aid)) ? "The student link is ready and copied" : "The student link is ready at the top of this page", 3500);
     } catch (err) {
         $("#actErr").textContent = String(err.message || err).toLowerCase().includes("permission")
@@ -303,11 +317,11 @@ async function actPublish() {
 }
 function actLinksHTML() {
     const list = Object.entries(act.links).sort((x, y) => num(y[1].created, 0) - num(x[1].created, 0));
-    return !list.length ? "" : `<div class="sect">Student links</div><p class="hint act-under">Anyone with a link can see its photos without signing in. Turn a link off when the class is done. That also deletes its copy of the photos. Deleting a post from the hunt doesn't remove it from a link you've already made.${DEMO ? " <b>In this demo, links work only in this browser. Tap Open to try one.</b>" : ""}</p>
-    ${list.map(([aid, l]) => `<div class="row-card act-link"><b>${esc(l.question)}</b><div class="hint">${esc(actBand(l.band).label)} · ${plural(num(l.count, 0), "photo")} · ${new Date(num(l.created, Date.now())).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</div>
+    return !list.length ? "" : `<div class="sect">Student links</div><p class="hint act-under">Anyone with a link can open the activity, including any photos in it, without signing in. Turn a link off when the class is done. That also deletes its copy of the photos. Deleting a post from the hunt doesn't remove it from a link you've already made.${DEMO ? " <b>In this demo, links work only in this browser. Tap Open to try one.</b>" : ""}</p>
+    ${list.map(([aid, l]) => `<div class="row-card act-link"><b>${esc(l.question)}</b><div class="hint">${ACT_TYPES[actType(l)].label} · ${esc(actBand(l.band).label)} · ${plural(num(l.count, 0), isGeo(l) ? "place" : "photo")} · ${new Date(num(l.created, Date.now())).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</div>
       <div class="rc-link" id="alink-${esc(aid)}">${esc(activityLink(aid))}</div>
       ${act.confirmOff === aid ? `<p class="hint">Students will no longer be able to open this activity.</p><div class="btn-row"><button class="btn small danger" data-aoffyes="${esc(aid)}">Turn off link</button><button class="btn small ghost" data-aoffno>Keep it</button></div>`
-            : `<div class="btn-row"><button class="btn small teal" data-acopy="${esc(aid)}">Copy link</button><button class="btn small ghost" data-aopen="${esc(aid)}">Open</button><button class="btn small ghost" data-aoff="${esc(aid)}">Turn off</button></div>`}</div>`).join("")}`;
+            : `<div class="btn-row"><button class="btn small teal" data-acopy="${esc(aid)}">Copy link</button><button class="btn small ghost" data-aopen="${esc(aid)}">Open</button><button class="btn small ghost" data-aguide="${esc(aid)}">Teacher guide</button><button class="btn small ghost" data-aoff="${esc(aid)}">Turn off</button></div>`}</div>`).join("")}`;
 }
 function wireActLinks() {
     const b = act;
@@ -316,12 +330,14 @@ function wireActLinks() {
         const r = document.createRange(); r.selectNodeContents($("#alink-" + x.dataset.acopy));
         const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("The link is selected. Copy it from there.");
     });
-    $$("#actBody [data-aopen]").forEach(x => x.onclick = async () => {
+    const openLink = (aid, then) => async () => {
         try {
-            const a = (await db.ref("activities/" + x.dataset.aopen).once("value")).val();
-            if (a) openStudent(null, a, () => show("screen-act")); else toast("That activity is no longer there.");
+            const a = (await db.ref("activities/" + aid).once("value")).val();
+            if (a) then({ ...a, items: toArr(a.items).filter(Boolean) }); else toast("That activity is no longer there.");
         } catch { toast("The activity didn't load. Check your connection and try again.", 4000); }
-    });
+    };
+    $$("#actBody [data-aopen]").forEach(x => x.onclick = openLink(x.dataset.aopen, a => openStudent(null, a, () => show("screen-act"))));
+    $$("#actBody [data-aguide]").forEach(x => x.onclick = openLink(x.dataset.aguide, a => openPaper({ title: "Teacher guide", back: () => show("screen-act"), parts: [{ html: `<div class="paper">${isGeo(a) ? geoGuide(a, true) : photoGuide(a, true)}</div>` }] })));
     $$("#actBody [data-aoff]").forEach(x => x.onclick = () => { b.confirmOff = x.dataset.aoff; renderActivityBuilder(); });
     $$("#actBody [data-aoffno]").forEach(x => x.onclick = () => { b.confirmOff = null; renderActivityBuilder(); });
     $$("#actBody [data-aoffyes]").forEach(x => x.onclick = async () => {
@@ -353,11 +369,11 @@ function actPoints(a) {   // one point per stop (lettered), or per photo (number
     });
     return [...by.values()].sort((x, y) => x.label.length - y.label.length || (x.label < y.label ? -1 : 1));
 }
-function actMapSVG(points, W = 680, H = 380) {
+function actMapSVG(points, W = 680, H = 380, { lines = [], pad = 55 } = {}) {
     const px = (p, z) => { const s = 256 * 2 ** z, r = Math.sin(p.lat * Math.PI / 180); return { x: (p.lng + 180) / 360 * s, y: (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * s }; };
     let z = 16;
     const span = k => { const v = points.map(p => px(p, z)[k]); return [Math.min(...v), Math.max(...v)]; };
-    while (z > 1 && (span("x")[1] - span("x")[0] > W - 110 || span("y")[1] - span("y")[0] > H - 100)) z--;
+    while (z > 1 && (span("x")[1] - span("x")[0] > W - 2 * pad || span("y")[1] - span("y")[0] > H - 2 * pad + 10)) z--;
     const [x0, x1] = span("x"), [y0, y1] = span("y"), left = Math.round((x0 + x1 - W) / 2), top = Math.round((y0 + y1 - H) / 2);
     let tiles = "";
     if (SHOW_TILES) for (let tx = Math.floor(left / 256); tx * 256 < left + W; tx++) for (let ty = Math.floor(top / 256); ty * 256 < top + H; ty++) {
@@ -378,15 +394,16 @@ function actMapSVG(points, W = 680, H = 380) {
         if (!moved) break;
     }
     const f = v => v.toFixed(1), far = a => Math.hypot(a.lx - a.x, a.ly - a.y) > 4;
+    const paths = lines.map(l => `<path d="M${l.map(p => { const q = px(p, z); return f(q.x - left) + " " + f(q.y - top); }).join("L")}" fill="none" stroke="#1f8a84" stroke-width="4" stroke-linejoin="round"/>`).join("");
     const pins = at.filter(far).map(a => `<path d="M${f(a.x)} ${f(a.y)}L${f(a.lx)} ${f(a.ly)}" stroke="#1d2235" stroke-width="1.5"/><circle cx="${f(a.x)}" cy="${f(a.y)}" r="4" fill="#e2553b" stroke="#fff"/>`).join("") +
-        at.map(a => `<circle cx="${f(a.lx)}" cy="${f(a.ly)}" r="13" fill="#1d2235" stroke="#fff" stroke-width="2"/><text x="${f(a.lx)}" y="${f(a.ly + 5)}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${esc(a.p.label)}</text>`).join("");
+        at.map(a => `<circle cx="${f(a.lx)}" cy="${f(a.ly)}" r="13" fill="${a.p.fill || "#1d2235"}" stroke="#fff" stroke-width="2"/><text x="${f(a.lx)}" y="${f(a.ly + 5)}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${esc(a.p.label)}</text>`).join("");
     const near = at.map(a => at.filter(b => Math.hypot(a.x - b.x, a.y - b.y) < 30).map(b => b.p)).sort((x, y) => y.length - x.length)[0];
     const lat = points.reduce((s, p) => s + p.lat, 0) / points.length, mPer = 156543.03 * Math.cos(lat * Math.PI / 180) / 2 ** z;
     const bars = [[30.48, "100 ft"], [76.2, "250 ft"], [152.4, "500 ft"], [304.8, "1,000 ft"], [804.67, "½ mile"], [1609.34, "1 mile"], [3218.7, "2 miles"], [8046.7, "5 miles"], [16093, "10 miles"], [40234, "25 miles"], [80467, "50 miles"], [160934, "100 miles"], [804670, "500 miles"], [1609340, "1,000 miles"]];
     const [bm, bl] = bars.filter(x => x[0] / mPer <= 150).pop() || bars[0], bw = bm / mPer;
     const svg = `<svg class="act-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places in the photos" font-family="Inter, system-ui, sans-serif"><rect width="${W}" height="${H}" fill="#eef1ea"/>${tiles}
       <g><rect x="10" y="${H - 38}" width="${(bw + 20).toFixed(1)}" height="30" rx="5" fill="#fff" opacity=".9"/><path d="M20 ${H - 20}v5h${bw.toFixed(1)}v-5" fill="none" stroke="#1d2235" stroke-width="2"/><text x="20" y="${H - 24}" font-size="11" font-weight="600" fill="#1d2235">${bl}</text></g>
-      <g transform="translate(${W - 26} 30)"><circle r="17" fill="#fff" opacity=".9"/><path d="M0 -13l5 11h-10z" fill="#1d2235"/><text y="11" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2235">N</text></g>${pins}</svg>`;
+      <g transform="translate(${W - 26} 30)"><circle r="17" fill="#fff" opacity=".9"/><path d="M0 -13l5 11h-10z" fill="#1d2235"/><text y="11" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2235">N</text></g>${paths}${pins}</svg>`;
     return { svg, crowd: near.length > 2 ? near : null };
 }
 function actMapHTML(a) {
@@ -426,22 +443,27 @@ function openPaper({ title, parts, back }) {
 }
 const paperLines = n => `<div class="lines">${"<i></i>".repeat(n)}</div>`;
 const actCardText = it => `${it.caption ? `<p>“${esc(it.caption)}”</p>` : ""}${it.answer ? `<p><b>Answer:</b> ${esc(it.answer)}</p>` : ""}${it.by ? `<small>Photo by ${esc(it.by)}</small>` : ""}`;
-function paperParts(a) {
-    const B = actBand(a.band), map = actMapHTML(a), head = sub => `<header class="pg-head"><b>${esc(a.title)}</b><span>${sub}</span></header>`;
-    const chunk = (l, n) => l.length ? [l.slice(0, n), ...chunk(l.slice(n), n)] : [];
+function photoGuide(a, device) {
+    const B = actBand(a.band), map = a.map && actPoints(a).length;
     const steps = [
-        ["Find patterns", `Give each group of 3 or 4 students one set of photo cards${map ? " and the map" : ""}. They sort the cards into ${B.groups} groups, name each one and explain it. Then they discuss what's missing.`],
+        ["Find patterns", `${device ? "Students" : `Give each group of 3 or 4 students one set of photo cards${map ? " and the map" : ""}. They`} sort the ${device ? "photos" : "cards"} into ${B.groups} groups, name each one and explain it. Then they discuss what's missing.`],
         ["Ask questions", "Students turn the patterns into questions. Share a few aloud and keep a class list you can return to."],
         ["Make a claim", `Students answer the big question on their own, using ${B.evidence} photos as evidence.`]
     ];
-    const guide = `<section class="pg">${head("Teacher guide · " + B.label)}
+    return `<section class="pg">${pgHead(a, "Teacher guide · " + B.label)}
       <h1>${esc(a.question)}</h1>
       <p>Students use ${plural(a.items.length, "photo")} from the hunt as evidence. They find patterns, ask questions, then make a claim.</p>
-      <h2>What to print</h2><ul><li>One copy of this guide</li><li>One photo set for each group: ${map ? "the map and " : ""}the photo cards, cut apart</li><li>One set of student pages for each student</li></ul>
+      ${device ? `<h2>Before you start</h2><p>Share the student link. Work saves on each student's own device, so they should finish and hand it in on the device they started with.</p>` : `<h2>What to print</h2><ul><li>One copy of this guide</li><li>One photo set for each group: ${map ? "the map and " : ""}the photo cards, cut apart</li><li>One set of student pages for each student</li></ul>`}
       <h2>Steps</h2><ol>${steps.map(([t, d], i) => `<li><b>${t}</b> (${B.times[i]} minutes)<br>${d}</li>`).join("")}</ol>
       <h2>Tips</h2><ul>${B.tips.map(t => `<li>${t}</li>`).join("")}</ul>
       <h2>What to look for</h2><ul><li>Each group has a clear reason, and its photos fit that reason.</li><li>Questions go beyond yes or no and grow out of the photos.</li><li>The claim answers the big question.</li><li>Students explain what each photo shows instead of only naming it.</li></ul>
       <p class="pg-foot">These photos came from people who played the hunt. Check with them, or their families, before sharing the photos outside your class.</p></section>`;
+}
+function paperParts(a) {
+    if (isGeo(a)) return geoPaperParts(a);
+    const B = actBand(a.band), map = actMapHTML(a), head = sub => `<header class="pg-head"><b>${esc(a.title)}</b><span>${sub}</span></header>`;
+    const chunk = (l, n) => l.length ? [l.slice(0, n), ...chunk(l.slice(n), n)] : [];
+    const guide = photoGuide(a);
     const cards = (map ? `<section class="pg">${head("Map")}<h1>Where the photos ${a.kind === "stops" ? "are from" : "were taken"}</h1>${map}</section>` : "") +
         chunk(a.items.map((it, i) => ({ ...it, n: i + 1 })), 6).map(six => `<section class="pg pg-cards">${six.map(it => `<div class="pcard"><div class="pc-img">${actImg(it.img) ? `<img src="${actImg(it.img)}" alt="">` : `<span>Question stop</span>`}</div>
           <div class="pc-txt"><b class="pc-n">${it.n}</b><div><strong>${it.key ? esc(it.key) + ". " : ""}${esc(it.label)}</strong>${actCardText(it)}</div></div></div>`).join("")}</section>`).join("");
@@ -481,6 +503,7 @@ async function bootActivity() {
     } catch { say("The activity didn't load. Check your connection, then reload the page."); }
 }
 function blankWork(a) {
+    if (isGeo(a)) return blankGeo(a);
     const B = actBand(a.band), fill = (n, f) => Array.from({ length: n }, f);
     return { name: "", groups: fill(B.groups, () => ({ name: "", why: "" })), sort: {}, map: "", missing: "", q: B.questions.map(() => ""), claim: "", ev: fill(B.evidence, () => ({ i: "", why: "" })), extra: B.extras.map(() => "") };
 }
@@ -494,7 +517,7 @@ function openStudent(key, a, back) {
     } catch { }
     work = { a, key, data, back };
     show("screen-do"); $("#doBack").classList.toggle("hidden", !back);
-    $("#doBack").onclick = () => { closeSheet(); if (back) back(); };
+    $("#doBack").onclick = () => { closeSheet(); clearGeoMaps(); if (back) back(); };
     renderStudent(); $("#screen-do .scroll").scrollTop = 0;
 }
 function saveWork() {
@@ -507,13 +530,14 @@ const workGet = path => path.split(".").reduce((o, k) => o == null ? o : o[k], w
 function workSet(path, v) { const ks = path.split("."), last = ks.pop(); ks.reduce((o, k) => o[k], work.data)[last] = v; saveWork(); }
 const ansBox = (path, label, rows = 2) => `<label class="field"><span>${label}</span><textarea data-w="${path}" rows="${rows}" maxlength="3000">${esc(workGet(path))}</textarea></label>`;
 function renderStudent() {
-    const { a, data: d, key } = work, B = actBand(a.band), map = actMapHTML(a), rows = B.lines + 1;
+    clearGeoMaps();
+    const { a, data: d, key } = work, B = actBand(a.band), geo = isGeo(a), map = geo ? "" : actMapHTML(a), rows = B.lines + 1;
     $("#doBody").innerHTML = `<div class="do">
     <h1 class="do-title">${esc(a.title)}</h1>
     <div class="do-q"><small>Big question</small>${esc(a.question)}</div>
     <label class="field"><span>Your name or group</span><input data-w="name" maxlength="80" autocomplete="off" value="${esc(d.name)}"></label>
     <p class="hint do-saved" id="doSaved" role="status">${key ? "Your work saves on this device as you go." : "This is a preview. What you type here isn't saved."}</p>
-    <section class="card"><h2>1. Find patterns</h2><p>${B.sort}</p><p class="hint">Tap a photo to look closely and choose its group.</p><div id="doSort"></div>
+    ${geo ? geoStudentHTML(a) : `<section class="card"><h2>1. Find patterns</h2><p>${B.sort}</p><p class="hint">Tap a photo to look closely and choose its group.</p><div id="doSort"></div>
       ${map ? `<div class="do-map">${map}</div>${ansBox("map", B.map, rows)}` : ""}${ansBox("missing", actMissing(a), rows)}</section>
     <section class="card"><h2>2. Ask questions</h2><p>${B.ask}</p>
       <div class="act-sugg"><span class="hint">Tap a word to start your question:</span>${B.starters.map((s, i) => `<button type="button" data-st="${i}">${s}…</button>`).join("")}</div>
@@ -521,7 +545,7 @@ function renderStudent() {
     <section class="card"><h2>3. Make a claim</h2><div class="do-q small"><small>Big question</small>${esc(a.question)}</div><p>${B.claim}</p>
       ${ansBox("claim", B.claimLabel, rows)}
       ${d.ev.map((e, i) => `<div class="do-ev"><div class="ev-pic" data-evp="${i}"></div><div><label class="field"><span>Evidence ${i + 1}</span><select data-ev="${i}"><option value="">Choose a photo…</option>${a.items.map((it, n) => `<option value="${n}" ${String(e.i) === String(n) ? "selected" : ""}>${n + 1}. ${esc(it.label)}</option>`).join("")}</select></label>${ansBox(`ev.${i}.why`, B.evLabel)}</div></div>`).join("")}
-      ${B.extras.map((x, i) => ansBox("extra." + i, x, rows)).join("")}</section>
+      ${B.extras.map((x, i) => ansBox("extra." + i, x, rows)).join("")}</section>`}
     <section class="card"><h2>Hand it in</h2><p>Print your work or save it as a PDF, or copy it and paste it where your teacher asked.</p>
       <div class="stack"><button type="button" class="btn" id="doPrint">Print or save as PDF</button><button type="button" class="btn ghost" id="doCopy">Copy my work</button></div>
       ${key ? `<div id="doOver"></div>` : ""}</section></div>`;
@@ -539,7 +563,8 @@ function renderStudent() {
     $$("#doBody [data-ev]").forEach(el => { evPic(+el.dataset.ev); el.onchange = () => { workSet(`ev.${el.dataset.ev}.i`, el.value); evPic(+el.dataset.ev); }; });
     $("#doPrint").onclick = () => openPaper({ title: "Your work", parts: [{ html: workPaper() }], back: () => show("screen-do") });
     $("#doCopy").onclick = async () => toast(await copyText(workText()) ? "Copied. Paste it where your teacher asked." : "This browser blocked copying. Use Print or save as PDF instead.", 4000);
-    watchTiles($("#doBody")); renderSort(); renderStartOver(false);
+    if (geo) wireGeoStudent(a); else renderSort();
+    watchTiles($("#doBody")); renderStartOver(false);
 }
 function renderStartOver(sure) {
     const el = $("#doOver"); if (!el) return;
@@ -583,8 +608,9 @@ function lookAt(i) {
         if (!had && left.length) lookAt(next === undefined ? left[0] : next); else closeSheet();
     });
 }
-// The finished work, as a list of [heading, text] used for both the printout and the copied text
+// The finished work, as a list of [heading, text, photos, picture] used for both the printout and the copied text
 function workRows() {
+    if (isGeo(work.a)) return geoWorkRows();
     const { a, data: d } = work, B = actBand(a.band), nums = l => l.map(i => i + 1).join(", "), out = [["1. Find patterns"]];
     d.groups.forEach((g, n) => out.push([`${groupName(n)} (${inGroup(n).length ? "photos " + nums(inGroup(n)) : "no photos"})`, g.why, inGroup(n)]));
     if (unsorted().length) out.push(["Not sorted", "Photos " + nums(unsorted())]);
@@ -600,5 +626,5 @@ const workText = () => [work.a.title, "Big question: " + work.a.question, "Name:
 function workPaper() {
     const { a, data: d } = work;
     return `<div class="paper"><section class="pg"><header class="pg-head"><b>${esc(a.title)}</b><span>${esc(d.name)}</span></header><div class="pg-q"><small>Big question</small>${esc(a.question)}</div>
-      ${workRows().map(r => r.length === 1 ? `<h2>${r[0]}</h2>` : `<div class="wk"><p class="ask">${esc(r[0])}</p>${r[2] && r[2].length ? `<div class="wk-ph">${r[2].map(i => actImg(a.items[i].img) ? `<span><img src="${actImg(a.items[i].img)}" alt=""><b>${i + 1}</b></span>` : "").join("")}</div>` : ""}<p class="wk-t">${esc(String(r[1] || "").trim() || "(blank)")}</p></div>`).join("")}</section></div>`;
+      ${workRows().map(r => r.length === 1 ? `<h2>${r[0]}</h2>` : `<div class="wk"><p class="ask">${esc(r[0])}</p>${r[2] && r[2].length ? `<div class="wk-ph">${r[2].map(i => actImg(a.items[i].img) ? `<span><img src="${actImg(a.items[i].img)}" alt=""><b>${i + 1}</b></span>` : "").join("")}</div>` : ""}<p class="wk-t">${esc(String(r[1] || "").trim() || "(blank)")}</p>${r[3] || ""}</div>`).join("")}</section></div>`;
 }

@@ -67,6 +67,54 @@
     .do-ev { grid-template-columns: 180px 1fr; gap: 16px }
 }
 
+/* map-based activities */
+.act-types { margin-bottom: 8px }
+.act-places { max-height: 420px; overflow-y: auto }
+.act-names { border-top: 1px solid var(--line); padding-top: 12px }
+.geo-map { position: relative; isolation: isolate; height: min(420px, 60dvh); border-radius: 12px; border: 1px solid #cfc8b8; margin: 12px 0; overflow: hidden }
+.geo-pin { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); font: 700 14px/26px Inter, sans-serif; text-align: center }
+.geo-pin.new { background: var(--coral-dk) }
+.geo-more { margin: 0 0 14px }
+.geo-more summary { cursor: pointer; font-weight: 600; color: #155f5b; padding: 6px 0 }
+.geo-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 }
+.geo-table th, .geo-table td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line) }
+.geo-table small { font-weight: 400 }
+.geo-legs { list-style: none; margin: 0; padding: 0 }
+.geo-legs li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 15px }
+.geo-legs span { white-space: nowrap; font-variant-numeric: tabular-nums }
+.do .geo-total { font-size: 17px; margin: 10px 0 }
+.geo-next { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 8px 0 14px }
+.geo-next button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 11px; background: #fffdf8; font-weight: 600; font-size: 14.5px }
+.geo-next small { white-space: nowrap; color: var(--muted); font-size: 13px }
+.do #geoRoute .btn-row { margin-bottom: 18px }
+.geo-sw { display: inline-block; width: 16px; height: 5px; border-radius: 3px; background: var(--teal); margin: 0 6px 3px 0 }
+.geo-sw.theirs { background: var(--coral-dk) }
+.do .geo-near { margin: -8px 2px 14px }
+.geo-crit { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin: 10px 0 }
+.geo-crit .field { margin-bottom: 10px }
+.geo-scores { display: flex; flex-wrap: wrap; gap: 8px }
+.geo-scores label { flex: 1 1 62px; min-width: 0 }
+.geo-scores span { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px }
+.geo-scores select { width: 100%; padding: 9px; border: 1.5px solid var(--line); border-radius: 9px; background: #fffdf8; font-size: 16px }
+.geo-sum { display: flex; flex-wrap: wrap; gap: 6px 18px; background: #f6efe0; border-radius: 12px; padding: 12px; margin: 10px 0 14px }
+.pg .geo-table { font-size: 10pt }
+.pg .geo-table th, .pg .geo-table td { padding: 4pt 6pt; border-color: #999 }
+.geo-chart, .geo-plan { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 10pt; font-size: 10pt }
+.geo-chart caption { text-align: left; font-weight: 600; margin-bottom: 4pt }
+.geo-chart th, .geo-chart td, .geo-plan th, .geo-plan td { border: 1px solid #777; text-align: center; padding: 3pt }
+.geo-chart .same { background: #ddd }
+.geo-plan th { font-size: 9.5pt }
+.geo-plan td { height: 21pt }
+.geo-plan tr>:first-child { width: 12% }
+.geo-score tr>:first-child { width: 34%; text-align: left }
+.geo-score td { height: 27pt }
+.geo-order { font-size: 15pt; font-weight: 700 }
+.pg .geo-table tr, .keep { break-inside: avoid }
+.pg .geo-tight .act-map { height: 2.75in }
+.pg .geo-tight figcaption + .act-map { height: 2.45in }
+.pg.pg-guide { font-size: 10.5pt }
+#geoCmpText td:last-child { white-space: nowrap }
+
 /* the printed pages: shown on screen as sheets of paper */
 #paperParts .check { margin: 0 0 8px }
 #paperParts small { color: var(--muted) }
