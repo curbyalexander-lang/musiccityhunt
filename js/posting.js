@@ -8,7 +8,7 @@ function closeSheet() {
     if (sheetCleanup) { const f = sheetCleanup; sheetCleanup = null; f(); }
 }
 function openPost(s) {
-    if (!s || (!isOpen() && !state.practice)) return;
+    if (!s || (!isOpen() && !state.practice) || mustPickTeam(() => openPost(s))) return;
     if (state.practice && !practiceLeft()) { toast(`You've used all ${PRACTICE_MAX} practice posts. Delete one in the Feed, or exit practice mode.`, 4000); return; }
     const q = hasQ(s) ? s.q : null;
     pending = {
@@ -250,8 +250,9 @@ function openAccount() {
     $("#sheetPanel").innerHTML = `<div class="grab"></div>
     <h2>${esc(state.profile.username)}</h2>
     <div class="hint" style="font-size:14px">${esc(state.user.email || "")}</div>
+    ${myTeam() ? `<div style="margin-top:8px">${teamChip(myTeam())}</div>` : ""}
     <div class="stats" style="margin:16px 0">
-      <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${state.myPts}</div><div class="l" style="color:var(--muted)">Points</div></div>
+      <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${state.myPts}</div><div class="l" style="color:var(--muted)">${ptsLabel()}</div></div>
       <div class="stat" style="background:#fff;border:1px solid var(--line)"><div class="n">${gameKind() === "collect" ? state.myFinds : gameKind() === "charades" ? state.mySets : state.myFound.size}</div><div class="l" style="color:var(--muted)">${gameKind() === "collect" ? "Finds" : gameKind() === "charades" ? "Sets done" : "Stops found"}</div></div>
     </div>
     <div class="stack">

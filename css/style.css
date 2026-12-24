@@ -2100,3 +2100,141 @@ main {
     color: var(--teal);
     font-weight: 700
 }
+
+/* teams */
+.team-chip {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle
+}
+
+.team-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -4px 0 12px;
+    font-size: 13px;
+    position: relative;
+    z-index: 1
+}
+
+.rank .nm small.mates {
+    white-space: normal
+}
+
+.map-legend #legendTeams {
+    display: grid;
+    gap: inherit
+}
+
+.map-legend #legendTeams.hidden {
+    display: none
+}
+
+.map-legend #legendTeams span {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.post-cluster.teams {
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .45)
+}
+
+.post-cluster.teams span {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center
+}
+
+.team-pick {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0
+}
+
+.team-pick button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    text-align: left;
+    color: var(--ink)
+}
+
+.team-pick button.on {
+    border-color: var(--ink);
+    background: var(--gold-bg)
+}
+
+.team-pick i {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%
+}
+
+.team-pick small {
+    display: block;
+    color: var(--muted)
+}
+
+.team-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px
+}
+
+.team-row input:not([type=color]),
+#tmList select {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: #fff;
+    color: var(--ink);
+    font: 500 16px Inter, system-ui, sans-serif;
+    min-width: 0
+}
+
+.team-row input:not([type=color]) {
+    flex: 1
+}
+
+.team-row input[type=color] {
+    flex: none;
+    width: 44px;
+    height: 40px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff
+}
+
+#tmList select {
+    max-width: 55%;
+    padding: 6px 8px
+}
+
+.tm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 16px 0 2px
+}
+
+.tm-head small {
+    color: var(--muted)
+}

@@ -114,8 +114,8 @@ function onGamesMeta(snap) {
             const gid = state.gameId, wasPlaying = screen === "screen-main";
             closeGame(); if (wasPlaying) { showPicker(); openGame(gid); }   // a join code was just added
         } else {
-            state.meta = m; restock(); recompute();
-            if (screen === "screen-main") render();
+            state.meta = m; restock(); recompute(); watchRoster();
+            if (screen === "screen-main") { render(); joinTeams(); }
         }
     }
     if (screen === "screen-picker") renderPicker();
@@ -230,7 +230,7 @@ function renderPicker() {
     <button class="game-card" data-play="${esc(g.id)}">
       <h3>${nameHTML(g.name1, g.name2)}</h3>
       ${g.tagline ? `<p>${esc(g.tagline)}</p>` : ""}
-      <p style="margin:6px 0 0"><span class="chip kind">${KINDS[kindOf(g)].label}</span>${g.locked ? ' <span class="chip kind">🔒 Join code</span>' : ""}${g.hidden ? ' <span class="chip kind">Hidden</span>' : ""}</p>
+      <p style="margin:6px 0 0"><span class="chip kind">${KINDS[kindOf(g)].label}</span>${teamMode(g) ? ' <span class="chip kind">Teams</span>' : ""}${g.locked ? ' <span class="chip kind">🔒 Join code</span>' : ""}${g.hidden ? ' <span class="chip kind">Hidden</span>' : ""}</p>
       <div class="go">${g.status === "closed" ? '<span class="chip closed">Closed</span>' : "<span></span>"}<span>Play ›</span></div>
     </button>`).join("")
         : `<div class="empty small">No hunts are open right now.${state.isOrg ? " Make one in Organizer tools." : " Check back soon."}</div>`;

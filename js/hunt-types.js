@@ -125,13 +125,15 @@ function renderHuntCollect() {
     <div class="dash">
       <div class="hello">Find as many as you can</div>
       <div class="who">${esc(state.profile ? state.profile.username : "")}</div>
+      ${teamDash()}
       <div class="stats">
-<div class="stat"><div class="n">${state.myPts}</div><div class="l">Points</div></div>
+<div class="stat"><div class="n">${state.myPts}</div><div class="l">${ptsLabel()}</div></div>
 <div class="stat"><div class="n">${cap ? `${state.myFinds}/${cap}` : state.myFinds}</div><div class="l">Finds</div></div>
-<div class="stat"><div class="n">${state.myRank ? "#" + state.myRank : "—"}</div><div class="l">Rank</div></div>
+<div class="stat"><div class="n">${shownRank() ? "#" + shownRank() : "—"}</div><div class="l">${rankLabel()}</div></div>
       </div>
       ${cap ? `<div class="bar"><i style="width:${Math.round(100 * Math.min(1, state.myFinds / cap))}%"></i></div>` : ""}
     </div>
+    ${teamCard()}
     <div class="sect">What to find</div>
     ${state.stops.length ? state.stops.map(t => {
         const n = state.myByItem.get(t.id) || 0;
@@ -151,6 +153,7 @@ function renderHuntCollect() {
             : full ? `You've reached the limit of ${cap} finds. Nice work!`
                 : `Each photo counts as one find and is pinned on the map where you take it.${cap ? ` Up to ${cap} finds count.` : ""} Organizers can remove repeats.`}</p>
   </div>`;
+    wireTeamCard();
     $$("#tab-hunt [data-find]").forEach(b => b.onclick = () => openFind(state.stopById[b.dataset.find]));
 }
 
@@ -186,12 +189,14 @@ function renderHuntCharades() {
     <div class="dash">
       <div class="hello">Picture Charades</div>
       <div class="who">${esc(state.profile ? state.profile.username : "")}</div>
+      ${teamDash()}
       <div class="stats">
-<div class="stat"><div class="n">${state.myPts}</div><div class="l">Points</div></div>
+<div class="stat"><div class="n">${state.myPts}</div><div class="l">${ptsLabel()}</div></div>
 <div class="stat"><div class="n">${state.mySets}/${cs.sets}</div><div class="l">Sets</div></div>
-<div class="stat"><div class="n">${state.myRank ? "#" + state.myRank : "—"}</div><div class="l">Rank</div></div>
+<div class="stat"><div class="n">${shownRank() ? "#" + shownRank() : "—"}</div><div class="l">${rankLabel()}</div></div>
       </div>
     </div>
+    ${teamCard()}
     ${card}
     ${cs.guess ? `<div class="practice-card"><div><b>Guess the others.</b> ${toGuess ? `${plural(toGuess, "set")} waiting for your guess.` : open ? "No sets to guess right now. Check back soon." : "Guessing is over."}
       A right guess is worth ${cs.guessPts} pts${cs.actorPts ? `, and earns the actor ${cs.actorPts}` : ""}. You get ${GUESS_TRIES} tries per set.${state.myGuessed ? ` You've guessed ${state.myGuessed} so far.` : ""}</div>
@@ -199,6 +204,7 @@ function renderHuntCharades() {
     <p class="hint" style="text-align:center;margin-top:16px">${open ? `Each finished set is worth ${cs.setPts} pts. Every photo is pinned on the map where you take it.` : "This hunt is closed, so posting is turned off."}</p>
   </div>`;
     const st2 = st;
+    wireTeamCard();
     $$("#tab-hunt [data-choose]").forEach(b => b.onclick = () => { writeLS(chooseKey(), b.dataset.choose); renderHunt(); });
     $$("#tab-hunt [data-unchoose]").forEach(b => b.onclick = () => { writeLS(chooseKey(), ""); renderHunt(); });
     $$("#tab-hunt [data-act]").forEach(b => b.onclick = () => openAct(st2.topic, +b.dataset.act));
@@ -219,11 +225,11 @@ function openSheetPost(p) {
     $("#sheet").classList.remove("hidden"); $("#sheetPanel").scrollTop = 0;
 }
 function openFind(t) {
-    if (!t || !isOpen()) return;
+    if (!t || !isOpen() || mustPickTeam(() => openFind(t))) return;
     openSheetPost({ kind: "collect", stop: { id: t.id, name: "Found: " + t.name, points: t.points, head: `Worth ${t.points} pts${t.hint ? " · " + esc(t.hint) : ""}` } });
 }
 function openAct(t, seq) {
-    if (!t || !isOpen() || !(seq >= 1)) return;
+    if (!t || !isOpen() || !(seq >= 1) || mustPickTeam(() => openAct(t, seq))) return;
     const cs = chSet();
     openSheetPost({ kind: "charades", seq, stop: { id: t.id, name: t.name, points: cs.setPts, head: `Photo <b>${seq} of ${cs.n}</b>${cs.guess ? " · keep the topic out of your caption" : ""}` } });
 }
@@ -247,8 +253,8 @@ function renderFeedCharades() {
         }
         const caps = s.slots.map((p, i) => p && p.caption ? `<div><b>${i + 1}</b>${esc(p.caption)}</div>` : "").join("");
         return `<div class="post">
-      <div class="hd"><div class="av" style="background:${userColor(s.username)}">${esc((s.username || "?")[0].toUpperCase())}</div>
-<div class="who"><div class="nm">${esc(s.username)}</div><div class="sub">${shown ? `acted out <b>${esc(t.name)}</b>` : "What are they acting out?"} · ${ago(s.doneTs || s.last)}</div></div>
+      <div class="hd">${avatar(s)}
+<div class="who"><div class="nm">${esc(s.username)}${teamTag(s.uid)}</div><div class="sub">${shown ? `acted out <b>${esc(t.name)}</b>` : "What are they acting out?"} · ${ago(s.doneTs || s.last)}</div></div>
 ${s.complete ? (s.counted ? `<div class="plus">+${cs.setPts}</div>` : "") : `<span class="chip practice-chip">${s.filled} of ${cs.n}</span>`}
 ${mine ? `<button class="linkbtn danger-link rm" data-rmset="${esc(s.key)}">Delete</button>`
                 : mod ? `<button class="linkbtn danger-link rm" data-rmset="${esc(s.key)}">Remove</button>` : ""}</div>

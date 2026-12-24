@@ -31,6 +31,7 @@ function renderOrg() {
     html += games.length ? games.map(g => `<div class="row-card">
       <div class="rc-top"><div class="rc-name">${nameHTML(g.name1, g.name2)}</div>
 <span class="chip kind">${KINDS[kindOf(g)].label}</span>
+${teamMode(g) ? '<span class="chip kind">Teams</span>' : ""}
 <span class="chip ${g.status === "closed" ? "closed" : "open"}">${g.status === "closed" ? "Closed" : "Open"}</span></div>
       <div class="rc-link" id="link-${esc(g.id)}">${esc(gameLink(g.id))}</div>
       ${g.public ? `<div class="rc-link" style="margin-top:-8px"><b>Public page:</b> ${esc(watchLink(g.id))}</div>` : ""}
@@ -40,6 +41,7 @@ function renderOrg() {
 <button class="btn small ghost" data-dup="${esc(g.id)}">Duplicate</button>
 <button class="btn small ghost" data-copy="${esc(g.id)}">Copy link</button>
 <button class="btn small ghost" data-toggle="${esc(g.id)}">${g.status === "closed" ? "Reopen" : "Close"}</button>
+${teamMode(g) ? `<button class="btn small teal" data-teams="${esc(g.id)}">Teams</button>` : ""}
 <button class="btn small ghost" data-play="${esc(g.id)}">Play</button>
 ${g.public ? `<button class="btn small teal" data-share="${esc(g.id)}">Copy public link</button>` : ""}
       </div></div>`).join("")
@@ -61,6 +63,7 @@ ${orgs.length ? orgs.map(o => `<div class="org-row"><span>${esc(o.email)}</span>
     if ($("#orgImport")) $("#orgImport").onclick = importDefault;
     $$("#orgBody [data-edit]").forEach(b => b.onclick = () => openEditor(b.dataset.edit));
     $$("#orgBody [data-dup]").forEach(b => b.onclick = () => openEditor(b.dataset.dup, true));
+    $$("#orgBody [data-teams]").forEach(b => b.onclick = () => openTeamManager(b.dataset.teams));
     $$("#orgBody [data-play]").forEach(b => b.onclick = () => openGame(b.dataset.play));
     $$("#orgBody [data-jcode]").forEach(el => db.ref("gameCodes/" + el.dataset.jcode).once("value")
         .then(c => { el.textContent = c.val() || "not set (edit the hunt to set one)"; }).catch(() => { el.textContent = "couldn't load"; }));
@@ -128,6 +131,7 @@ async function openEditor(id, duplicate) {
             meta: { kind: "stops", name1: "", name2: "Hunt", tagline: "", homeLabel: "home base", geofence: 100, ppm: 10, status: "open", homeId: null }
         };
     }
+    d.teams = teamsOf(d.meta); if (!teamMode(d.meta)) d.meta.teamMode = null;
     d.confirmDel = false; d.confirmStop = null; d.code = "";
     if (id && state.gamesMeta[id] && state.gamesMeta[id].locked) {
         try { d.code = (await db.ref("gameCodes/" + id).once("value")).val() || ""; } catch { }
@@ -176,6 +180,7 @@ function renderEditor() {
 <input id="ed_code" maxlength="20" value="${esc(d.code || "")}" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. SITE27">
 <div class="hint">3 to 20 letters or numbers. Capitals don't matter. Changing the code later doesn't remove players who already joined.</div></label></div>
     </div>
+    <div class="sect">Teams</div><div class="card" id="edTeams"></div>
     ${kind === "collect" ? `<div class="sect">Scoring</div><div class="card">
       <label class="field" style="margin:0"><span>Most finds that count per player</span><input id="ed_max" type="number" inputmode="numeric" min="0" max="100000" value="${maxFinds(m) || ""}" placeholder="No limit">
 <div class="hint">Leave blank for no limit. Each thing to find has its own points, set below.</div></label></div>` : ""}
@@ -248,7 +253,7 @@ function renderEditor() {
         m.guessing = e.target.checked;
         $("#ed_gpWrap").classList.toggle("hidden", !m.guessing); $("#ed_apWrap").classList.toggle("hidden", !m.guessing);
     };
-    updateEditorPreview(); renderEditorStops(); renderDanger();
+    updateEditorPreview(); renderEditorTeams(); renderEditorStops(); renderDanger();
 }
 function updateEditorPreview() {
     const d = state.draft, m = d.meta;
@@ -335,6 +340,7 @@ async function saveEditor() {
     if (!/^[a-z0-9-]{1,40}$/.test(id)) return fail("The link name can use lowercase letters, numbers and dashes.");
     if (d.isNew && state.gamesMeta[id]) return fail("Another hunt already uses that link name. Try a different one.");
     if (m.locked && !/^[A-Z0-9]{3,20}$/.test(normCode(d.code))) return fail("Give the join code 3 to 20 letters or numbers, or turn off the join code.");
+    if (teamProblem(d)) return fail(teamProblem(d));
     if (kindOf(m) !== "stops") return saveItemsHunt(d, id, fail, btn);
     if (!d.stops.length) return fail("Add at least one stop.");
     const geo = num(m.geofence, NaN), ppm = num(m.ppm, NaN);
@@ -345,7 +351,7 @@ async function saveEditor() {
     const meta = clean({
         name1: m.name1.trim(), name2: (m.name2 || "").trim(), tagline: (m.tagline || "").trim(),
         homeLabel: (m.homeLabel || "").trim() || "home base", geofence: Math.round(geo), ppm,
-        status: m.status === "closed" ? "closed" : "open", homeId, public: !!m.public, hidden: !!m.hidden, locked: !!m.locked,
+        status: m.status === "closed" ? "closed" : "open", homeId, public: !!m.public, hidden: !!m.hidden, locked: !!m.locked, ...teamSettings(d),
         owner: d.isNew ? uid() : (old && old.owner) || uid(),
         created: d.isNew ? TS() : (old && old.created) || TS(), updated: TS()
     });
@@ -378,7 +384,7 @@ async function saveItemsHunt(d, id, fail, btn) {
     const meta = clean({
         kind, name1: m.name1.trim(), name2: (m.name2 || "").trim(), tagline: (m.tagline || "").trim(),
         homeLabel: "home base", geofence: 100, ppm: 10,
-        status: m.status === "closed" ? "closed" : "open", public: !!m.public, hidden: !!m.hidden, locked: !!m.locked,
+        status: m.status === "closed" ? "closed" : "open", public: !!m.public, hidden: !!m.hidden, locked: !!m.locked, ...teamSettings(d),
         owner: d.isNew ? uid() : (old && old.owner) || uid(),
         created: d.isNew ? TS() : (old && old.created) || TS(), updated: TS(),
         ...(collect ? { maxFinds: maxFinds(m) || undefined } : {

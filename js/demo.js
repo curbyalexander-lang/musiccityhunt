@@ -5,7 +5,7 @@
 // ============================================================================
 // DEMO MODE: an in-browser stand-in for Firebase, saved in this browser
 // ============================================================================
-const DEMO_KEY = "photohunt-demo-v3";
+const DEMO_KEY = "photohunt-demo-v4";
 function makeFakeFirebase() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(DEMO_KEY) || "null"); } catch { }
@@ -169,6 +169,7 @@ function seedDemo() {
             w(`${env}/claims/${who}/${loc}`, id);
         });
         seedDemoNewKinds(w, now);
+        seedDemoTeams(w, now, so);
     }
     // sample photos aren't stored between visits, so draw them each time
     for (const gid of Object.keys(fb._read("gameMeta") || {})) {
@@ -221,6 +222,25 @@ function seedDemoNewKinds(w, now) {
     w(`games/${H}/sandbox/guesses/seed_mapnerd/tea/seed_civics_kate`, { ok: true, tries: 1, ts: now - 150 * 60000, username: "civics_kate" });
     w(`games/${H}/sandbox/guesses/seed_civics_kate/tortoise/seed_mapnerd`, { ok: true, tries: 2, ts: now - 100 * 60000, username: "mapnerd" });
     w(`games/${H}/sandbox/guesses/seed_mapnerd/tea/seed_honkytonk_hist`, { ok: false, tries: 1, ts: now - 90 * 60000, username: "honkytonk_hist" });
+}
+
+// Demo: a scavenger hunt played in teams, where players choose their own team
+function seedDemoTeams(w, now, stops) {
+    const T = "nashville-teams", env = `games/${T}/sandbox`;
+    w(`gameMeta/${T}`, { name1: "Nashville", name2: "Teams", tagline: "The same city, played in teams. Pick a side and help it climb the leaderboard.",
+        status: "open", owner: "seed_owner", created: now - 3600000, geofence: 100, ppm: 10, homeLabel: "the hotel", homeId: "sheraton", teamMode: "choose",
+        teams: { red: { name: "Red Team", color: "#b71c2b", order: 0 }, blue: { name: "Blue Team", color: "#2456c7", order: 1 }, gold: { name: "Gold Team", color: "#f2b61c", order: 2 } } });
+    w(`gameStops/${T}`, Object.fromEntries(["sheraton", "ryman", "ped-bridge", "polk-tomb", "nashborough", "fort-negley", "parthenon"].map(k => [k, { ...stops[k] }])));
+    Object.entries({ mapnerd: "red", ssed_dave: "red", civics_kate: "blue", honkytonk_hist: "blue", polk_fan_11: "gold" })
+        .forEach(([u, team], i) => w(`${env}/roster/seed_${u}`, { username: u, team, ts: now - (500 - i) * 60000 }));
+    [["mapnerd", "ryman", "Red Team was here first.", 210], ["mapnerd", "polk-tomb", "Paying respects for the team.", 160], ["ssed_dave", "fort-negley", "Cannon selfie for Red.", 120],
+     ["civics_kate", "ped-bridge", "Blue skies, Blue Team.", 190], ["civics_kate", "ryman", "Singing louder than Red.", 140], ["honkytonk_hist", "nashborough", "Fort secured.", 80],
+     ["honkytonk_hist", "polk-tomb", "Hello again, No. 11.", 50], ["polk_fan_11", "polk-tomb", "Gold for Polk!", 100], ["polk_fan_11", "parthenon", "Athena is Team Gold.", 30]]
+        .forEach(([u, loc, cap, mins], i) => {
+            const id = "seedt" + String(i).padStart(3, "0"), s = stops[loc], who = "seed_" + u;
+            w(`${env}/posts/${id}`, { uid: who, username: u, locId: loc, caption: cap, lat: +(s.lat + Math.sin(i * 12.9898) * 0.0005).toFixed(6), lng: +(s.lng + Math.cos(i * 78.233) * 0.0006).toFixed(6), acc: 8, ts: now - mins * 60000 });
+            w(`${env}/claims/${who}/${loc}`, id);
+        });
 }
 
 function prepDemoForm() {

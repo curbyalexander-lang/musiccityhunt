@@ -5,7 +5,10 @@
 // ============================================================================
 // Playing a hunt
 // ============================================================================
-function detachGame() { gameRefs.forEach(r => r.off()); gameRefs = []; }
+function detachGame() {
+    gameRefs.forEach(r => r.off()); gameRefs = [];
+    state.roster = {}; state.rosterLoaded = false; state.rosterFor = null;
+}
 function closeGame() {
     detachGame();
     state.gameId = null; state.meta = null; state.rawStops = {}; state.posts = []; state.guesses = {};
@@ -68,6 +71,7 @@ function enterGame(id) {
     state.gameId = id; writeLS(LAST_KEY, id);
     state.meta = state.gamesMeta[id]; state.rawStops = {}; state.posts = []; state.confirmRm = null;
     state.practice = false; state.practicePosts = []; state.guesses = {};
+    state.teamAsked = null; state.teamFailed = null;
     if (DEMO) state.sim = null;
     restock(); recompute(); mapNeedsFit = true;
     const sref = listen(() => db.ref("gameStops/" + id), s => {
@@ -96,6 +100,7 @@ function enterGame(id) {
         recompute(); render();
     }, "posts");
     gameRefs.push(sref, pref);
+    watchRoster();
     show("screen-main");
     setTab(state.spectator ? "map" : "hunt");
 }
@@ -138,7 +143,7 @@ function routeSpectator() {
         return;
     }
     if (state.gameId !== WATCH) openGame(WATCH);
-    else { state.meta = m; restock(); recompute(); render(); }
+    else { state.meta = m; restock(); recompute(); watchRoster(); render(); }
 }
 // Copies the hunt's public link so it can be pasted into a post, text or email.
 async function shareHunt(id = state.gameId) {
@@ -241,7 +246,8 @@ function inRange(s) {    // may the player post at this stop right now?
 }
 
 // ---------------- scoring ----------------
-function recompute() {
+function recompute() { recomputePlayers(); recomputeTeams(); }
+function recomputePlayers() {
     state.counted = new Set(); state.sets = []; state.setByPost = new Map();
     state.myFinds = 0; state.myByItem = new Map(); state.mySets = 0; state.myGuessed = 0;
     if (gameKind() === "collect") return recomputeCollect();
@@ -266,8 +272,8 @@ function recompute() {
 function render() {
     if (screen !== "screen-main") return;
     applyGameHeader();
-    $("#pillPts").textContent = state.myPts;
-    $("#pillRank").textContent = state.myRank ? " · #" + state.myRank : "";
+    $("#pillPts").textContent = shownPts();   // your team's points and rank in team mode
+    $("#pillRank").textContent = shownRank() ? " · #" + shownRank() : "";
     renderGps();
     if (state.tab === "hunt") renderHunt();
     if (state.tab === "feed") renderFeed();
@@ -289,13 +295,15 @@ function renderHunt() {
     <div class="dash">
       <div class="hello">Your hunt</div>
       <div class="who">${esc(state.profile ? state.profile.username : "")}</div>
+      ${teamDash()}
       <div class="stats">
-<div class="stat"><div class="n">${state.myPts}</div><div class="l">Points</div></div>
+<div class="stat"><div class="n">${state.myPts}</div><div class="l">${ptsLabel()}</div></div>
 <div class="stat"><div class="n">${found.size}/${state.stops.length}</div><div class="l">Stops</div></div>
-<div class="stat"><div class="n">${state.myRank ? "#" + state.myRank : "—"}</div><div class="l">Rank</div></div>
+<div class="stat"><div class="n">${shownRank() ? "#" + shownRank() : "—"}</div><div class="l">${rankLabel()}</div></div>
       </div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>
+    ${state.practice ? "" : teamCard()}
     ${state.practice
 ? `<div class="practice-card on"><div><b>Practice mode</b> · ${practiceLeft()} of ${PRACTICE_MAX} left<br>Tap <b>Jump here</b> on a stop, or tap the map, to pretend you're there. Practice posts aren't saved or scored, and only you can see them.</div><button type="button" class="btn small ghost" data-practice-end>Exit</button></div>`
 : `<div class="practice-card"><div><b>New to the hunt?</b> Try up to ${PRACTICE_MAX} practice posts from anywhere. They aren't saved or scored.</div><button type="button" class="btn small teal" data-practice-start>Practice</button></div>`}
@@ -324,6 +332,7 @@ function renderHunt() {
       </div>`).join("") : `<div class="empty small">This hunt doesn't have any stops yet.</div>`}
     <p class="hint" style="text-align:center;margin-top:16px">${open ? "Get close to a stop and its button appears. Each stop says how close you need to be." : "This hunt is closed, so posting is turned off."}</p>
   </div>`;
+    wireTeamCard();
     $$("#tab-hunt [data-post]").forEach(b => b.onclick = () => openPost(state.stopById[b.dataset.post]));
     $$("#tab-hunt [data-practice-start]").forEach(b => b.onclick = () => startPractice());
     $$("#tab-hunt [data-code]").forEach(b => b.onclick = () => openCodeEntry(state.stopById[b.dataset.code]));
@@ -347,8 +356,8 @@ function renderFeed() {
         const s = state.stopById[p.locId];
         const mine = !!uid() && p.uid === uid();
         return `<div class="post">
-      <div class="hd"><div class="av" style="background:${userColor(p.username)}">${esc((p.username || "?")[0].toUpperCase())}</div>
-<div class="who"><div class="nm">${esc(p.username)}</div><div class="sub">${esc(postLabel(p))} · ${ago(p.ts)}</div></div>
+      <div class="hd">${avatar(p)}
+<div class="who"><div class="nm">${esc(p.username)}${teamTag(p.uid)}</div><div class="sub">${esc(postLabel(p))} · ${ago(p.ts)}</div></div>
 ${p.practice ? `<span class="chip practice-chip">Practice</span>` : collect && !state.counted.has(p.id) ? "" : `<div class="plus">+${s.points}</div>`}
 ${mine ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Delete</button>`
       : mod ? `<button class="linkbtn danger-link rm" data-rm="${esc(p.id)}">Remove</button>` : ""}</div>
@@ -391,6 +400,7 @@ async function removePost(p) {
 }
 
 function renderRanks() {
+    if (teamMode()) return renderTeamRanks();
     const b = state.board, me = uid();
     if (!b.length) { $("#tab-ranks").innerHTML = `<div class="wrap empty">No one's on the board yet.</div>`; return; }
     const medal = ["🥇", "🥈", "🥉"];

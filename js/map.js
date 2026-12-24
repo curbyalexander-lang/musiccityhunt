@@ -14,7 +14,7 @@ async function openPhoto(p) {
     $("#lbImg").classList.toggle("hidden", !!p.noPhoto);
     if (p.noPhoto) {
         const mineOrMod = p.uid === uid() || canEdit(state.meta);
-        $("#lbCap").innerHTML = `<b>${esc(p.username)}</b> at ${esc(postLabel(p))}<br>Answered the question${p.correct === true ? " correctly" : ""}.` +
+        $("#lbCap").innerHTML = `<b>${esc(p.username)}</b>${teamTag(p.uid)} at ${esc(postLabel(p))}<br>Answered the question${p.correct === true ? " correctly" : ""}.` +
             (p.answer && mineOrMod ? `<br><i>${esc(p.answer)}</i>` : "") + (p.caption ? `<br>${esc(p.caption)}` : "");
         $("#lightbox").classList.remove("hidden");
         return;
@@ -23,12 +23,12 @@ async function openPhoto(p) {
     const lb = $("#lightbox"), img = $("#lbImg");
     if (p.practice) {
         img.src = p.full;
-        $("#lbCap").innerHTML = `<b>${esc(p.username)}</b>${at}${esc(s.name)} · practice<br>${esc(p.caption || "")}`;
+        $("#lbCap").innerHTML = `<b>${esc(p.username)}</b>${teamTag(p.uid)}${at}${esc(s.name)} · practice<br>${esc(p.caption || "")}`;
         lb.classList.remove("hidden");
         return;
     }
     img.src = (await loadThumb(p.id)) || "";
-    $("#lbCap").innerHTML = `<b>${esc(p.username)}</b>${at}${esc(s.name)}<br>${esc(p.caption || "")}`;
+    $("#lbCap").innerHTML = `<b>${esc(p.username)}</b>${teamTag(p.uid)}${at}${esc(s.name)}<br>${esc(p.caption || "")}`;
     lb.classList.remove("hidden");
     const full = (await db.ref(`${envPath()}/photos/${p.id}`).once("value")).val();
     if (full && !lb.classList.contains("hidden")) img.src = full;
@@ -149,6 +149,7 @@ function updateMapLayers() {
     if (tb) { tb.textContent = state.hidePosts ? "Show posts" : "Hide posts"; tb.classList.toggle("on", !!state.hidePosts); }
     const lp = document.getElementById("legendPosts");
     if (lp) lp.style.opacity = state.hidePosts ? ".4" : "";
+    renderTeamLegend();
     shownPosts().forEach(p => {
         if (state.hidePosts) return;
         if (typeof p.lat !== "number" || !state.stopById[p.locId] || !postVisible(p)) return;
@@ -159,13 +160,13 @@ function updateMapLayers() {
     groups.filter(g => g.posts.length > 1).forEach(g => {
         const n = g.posts.length;
         const lat = g.posts.reduce((a, p) => a + p.lat, 0) / n, lng = g.posts.reduce((a, p) => a + p.lng, 0) / n;
-        const mk = L.marker([lat, lng], { zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="post-cluster">${n}</div>`, iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(postLayer);
+        const mk = L.marker([lat, lng], { zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="post-cluster${teamMode() ? " teams" : ""}"${clusterRing(g.posts)}><span>${n}</span></div>`, iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(postLayer);
         const canZoom = zoom < map.getMaxZoom() - 1;
         mk.bindPopup(`<div class="pop-nm">${n} posts here</div>
             ${canZoom ? `<button type="button" class="linkbtn" data-zoomin style="padding:2px 0 6px">Zoom in to spread them out ›</button>` : ""}
             <div class="pop-list">${g.posts.map(p => `<button type="button" class="pop-item" data-pid="${esc(p.id)}">
                 ${p.noPhoto ? `<span class="pop-th q">❓</span>` : `<span class="pop-th" data-th="${esc(p.id)}"></span>`}
-                <span class="pop-txt"><b>${esc(p.username)}</b><small>${esc(postLabel(p))} · ${ago(p.ts)}</small>${p.caption ? `<span>${esc(p.caption)}</span>` : ""}</span>
+                <span class="pop-txt"><b>${esc(p.username)}${teamTag(p.uid)}</b><small>${esc(postLabel(p))} · ${ago(p.ts)}</small>${p.caption ? `<span>${esc(p.caption)}</span>` : ""}</span>
             </button>`).join("")}</div>`, { maxHeight: 280, minWidth: 230, autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
         mk.on("popupopen", ev => {
             const el = ev.popup.getElement();
@@ -176,8 +177,8 @@ function updateMapLayers() {
         });
     });
     groups.filter(g => g.posts.length === 1).map(g => g.posts[0]).forEach(p => {
-        const mk = L.marker([p.lat, p.lng], { zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="post-dot" style="background:${userColor(p.username)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(postLayer);
-        mk.bindPopup(`${p.noPhoto ? `<div class="pop-q">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="pop-ph" data-pop="${esc(p.id)}"></div>`}<div class="pop-nm">${esc(p.username)}</div><div class="pop-sub">${esc(postLabel(p))} · ${ago(p.ts)}</div>${p.caption ? `<div style="margin-top:4px">${esc(p.caption)}</div>` : ""}`, { autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
+        const mk = L.marker([p.lat, p.lng], { zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="post-dot" style="background:${playerColor(p)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(postLayer);
+        mk.bindPopup(`${p.noPhoto ? `<div class="pop-q">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="pop-ph" data-pop="${esc(p.id)}"></div>`}<div class="pop-nm">${esc(p.username)}${teamTag(p.uid)}</div><div class="pop-sub">${esc(postLabel(p))} · ${ago(p.ts)}</div>${p.caption ? `<div style="margin-top:4px">${esc(p.caption)}</div>` : ""}`, { autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
         mk.on("popupopen", ev => {
             const el = ev.popup.getElement().querySelector("[data-pop]");
             loadThumb(p.id).then(u => { if (u && el) el.style.backgroundImage = `url(${u})`; });
