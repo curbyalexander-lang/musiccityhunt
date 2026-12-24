@@ -12,6 +12,7 @@ function boot() {
     db = firebase.database();
     wireAuthScreen(); wireMain(); wireOrg();
     if (DEMO) prepDemoForm();
+    if (ACTIVITY) { bootActivity(); return; }        // a student opened an activity link: no sign-in
     renderAuthBrand();
     metaRef = listen(() => db.ref("gameMeta"), onGamesMeta, "hunts");
     if (WATCH) { state.spectator = true; return; }   // public map and feed: no sign-in

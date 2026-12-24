@@ -24,7 +24,7 @@ const LABELS_URL = ""; // Cleared out so it doesn't load the watermarked CARTO l
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SCREENS = ["screen-setup", "screen-auth", "screen-username", "screen-picker", "screen-main", "screen-org", "screen-edit"];
+const SCREENS = ["screen-setup", "screen-auth", "screen-username", "screen-picker", "screen-main", "screen-org", "screen-edit", "screen-act", "screen-do", "screen-paper"];
 let screen = null;
 const show = id => { screen = id; SCREENS.forEach(x => $("#" + x).classList.toggle("hidden", x !== id)); window.scrollTo(0, 0); };
 const readLS = k => { try { return localStorage.getItem(k); } catch { return null; } };

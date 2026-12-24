@@ -1,0 +1,132 @@
+/* Photo Hunt: Export activity: the builder, the student page and the printed pages. */
+.act-h { margin: 4px 2px 2px; font-size: 22px }
+.act-intro, .act-under { margin: 0 2px 10px; font-size: 13.5px }
+.act-seg { margin-bottom: 8px }
+.act-seg button { font-size: 14px; padding: 10px 4px; line-height: 1.2 }
+.act-opts .check:last-child { margin-bottom: 0 }
+.act-link { overflow-wrap: anywhere }
+.act-link .rc-link { margin: 6px 0 10px }
+.act-sugg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 4px }
+.act-sugg .hint { width: 100%; margin: 0 }
+.act-sugg button { background: var(--teal-bg); color: #155f5b; border-radius: 14px; padding: 8px 12px; font-size: 14px; font-weight: 600; text-align: left }
+.act-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px }
+.act-ph button { position: relative; display: block; width: 100%; aspect-ratio: 4/3; padding: 0; border-radius: 12px; overflow: hidden; border: 3px solid var(--line); background: #efe7d6 }
+.act-ph.on button { border-color: var(--teal) }
+.act-ph:not(.on) .act-img { opacity: .45 }
+.act-img { position: absolute; inset: 0; background: center/cover }
+.act-noimg { display: grid; place-content: center; height: 100%; padding: 8px; text-align: center; font-weight: 600; font-size: 13px; color: var(--ink2); background: #eef0f7; overflow: hidden }
+.act-ph i { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .85); border: 2px solid #fff; color: #fff; font: 700 14px/22px Inter, sans-serif }
+.act-ph.on i { background: var(--teal) }
+.act-ph>small { display: block; margin: 5px 2px; font-size: 12.5px; font-weight: 600; color: var(--ink2) }
+.act-ph input { width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: #fffdf8; font-size: 16px }
+#actBar .btn-row { flex-wrap: nowrap }
+#actTry { flex: 0 0 auto; width: auto }
+
+/* maps, shared by the student page and the printed pages */
+.act-maps { margin: 0 }
+.act-map { display: block; width: 100%; height: auto; border: 1px solid #cfc8b8; border-radius: 8px }
+.act-maps figcaption { margin: 10px 0 4px; font-weight: 600; font-size: 14px }
+.act-attr { display: block; text-align: right; font-size: 11px; color: var(--muted) }
+.act-key { list-style: none; padding: 0; margin: 8px 0; columns: 2; column-gap: 20px; font-size: 14px }
+.act-key li { break-inside: avoid; margin-bottom: 4px }
+.act-key b { display: inline-block; min-width: 1.4em }
+.act-key span { color: var(--muted) }
+.act-note { font-size: 13.5px; color: var(--ink2) }
+
+/* the page students work on */
+.do { max-width: 760px; margin: 0 auto }
+#screen-do .wrap { max-width: 760px }
+.do-title { font: 400 30px/1.1 Rye, serif; margin: 6px 0 12px; text-wrap: balance }
+.do-q { background: var(--gold-bg); border: 1px solid #f0dcae; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance }
+.do-q small { display: block; font-size: 13px; font-weight: 600; color: #6b5022; margin-bottom: 2px }
+.do-q.small { font-size: 16px; padding: 10px 14px }
+.do-saved { margin: -6px 2px 14px; font-size: 13.5px }
+.do .card { margin-bottom: 16px }
+.do .card h2 { margin: 0 0 6px; font-size: 21px }
+.do .card>p { margin: 0 0 10px }
+.do .field>span { font-size: 15px; color: var(--ink) }
+.do .do-map { margin: 18px 0 }
+.do-tray { background: #f6efe0; border-radius: 12px; padding: 12px; margin: 12px 0 }
+.do-left { font-weight: 700; margin-bottom: 8px }
+.do-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-bottom: 12px }
+.do-tray .do-grid { margin: 0 }
+.do-grid .hint { grid-column: 1/-1; margin: 0 }
+.do-ph { position: relative; aspect-ratio: 1; padding: 0; border-radius: 10px; overflow: hidden; background: #e6ddca }
+.do-ph img { width: 100%; height: 100%; object-fit: cover; display: block }
+.do-ph .act-noimg { font-size: 12px }
+.do-ph b { position: absolute; left: 5px; top: 5px; min-width: 24px; padding: 2px 6px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13px; line-height: 20px }
+.do-group { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px }
+.do-group .field:last-child { margin: 0 }
+.do-ev { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); padding-top: 14px }
+.ev-pic img { width: 100%; max-height: 240px; object-fit: contain; border-radius: 10px; background: #f6efe0; display: block; margin-bottom: 10px }
+.do #doOver { margin-top: 14px }
+.look { display: block; width: 100%; max-height: 46dvh; object-fit: contain; border-radius: 12px; background: #1d2235; margin: 8px 0 }
+.look-t p { margin: 6px 0 }
+.look-t small { color: var(--muted) }
+@media (min-width: 620px) {
+    .do-ev { grid-template-columns: 180px 1fr; gap: 16px }
+}
+
+/* the printed pages: shown on screen as sheets of paper */
+#paperParts .check { margin: 0 0 8px }
+#paperParts small { color: var(--muted) }
+#screen-paper .wrap { max-width: 816px }
+#screen-paper .scroll { overflow-x: auto }
+.pg { width: 7.5in; box-sizing: content-box; padding: .5in; margin: 0 auto 18px; background: #fff; border: 1px solid var(--line); font-size: 11.5pt; line-height: 1.4; color: #111 }
+.pg h1 { font-size: 19pt; line-height: 1.2; margin: 0 0 8pt; text-wrap: balance }
+.pg h2 { font-size: 14pt; margin: 14pt 0 4pt; break-after: avoid }
+.pg p { margin: 0 0 7pt }
+.pg ul, .pg ol { margin: 0 0 7pt; padding-left: 18pt }
+.pg li { margin-bottom: 3pt }
+.pg-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1.5pt solid #111; padding-bottom: 4pt; margin-bottom: 11pt; font-size: 10pt }
+.pg-name { display: flex; gap: 8px; align-items: end; margin-bottom: 11pt }
+.pg-name i { flex: 3; border-bottom: 1px solid #555; height: 20pt }
+.pg-name i:last-child { flex: 1 }
+.pg-q { border: 1.5pt solid #111; border-radius: 6pt; padding: 7pt 10pt; font-size: 14pt; font-weight: 700; line-height: 1.3 }
+.pg-q small { display: block; font-size: 9.5pt; font-weight: 600; color: #444 }
+.pg-foot { border-top: 1px solid #999; padding-top: 7pt; margin-top: 12pt; font-size: 10pt; color: #444 }
+.pg .ask { font-weight: 600; margin: 9pt 0 0; break-after: avoid }
+.pg .ask u { display: inline-block; width: 50pt; border-bottom: 1px solid #555 }
+.pg .act-note { margin: 2pt 0 0; font-size: 10.5pt; color: #333 }
+.pg .act-key { font-size: 10pt }
+.pg .act-map { height: 3.2in; border: 0 }
+.pg figcaption + .act-map { height: 2.8in }
+.lines { break-inside: avoid; margin-bottom: 7pt }
+.lines i { display: block; height: 23pt; border-bottom: 1px solid #888 }
+.band-elem .lines i { height: 31pt }
+.pg-sort { width: 100%; border-collapse: collapse; margin-bottom: 7pt; table-layout: fixed }
+.pg-sort th, .pg-sort td { border: 1px solid #555; padding: 4pt 6pt; text-align: left; font-size: 10.5pt }
+.pg-sort th:nth-child(1) { width: 27% }
+.pg-sort th:nth-child(2) { width: 21% }
+.pg-sort td { height: 56pt }
+.band-elem .pg-sort td { height: 80pt }
+.pg-cards { display: grid; grid-template-columns: 1fr 1fr; align-content: start }
+.pcard { border: 1px dashed #888; padding: 9pt; height: 3.22in; box-sizing: border-box; display: flex; flex-direction: column; break-inside: avoid; margin: 0 -1px -1px 0 }
+.pc-img { flex: 1; min-height: 0; display: grid; place-items: center; background: #f1f1f1 }
+.pc-img img { width: 100%; height: 100%; object-fit: contain; min-height: 0 }
+.pc-img { position: relative }
+.pc-img img { position: absolute; inset: 0 }
+.pc-txt { display: flex; gap: 7pt; padding-top: 6pt; font-size: 9.5pt; line-height: 1.3 }
+.pc-txt p { margin: 1pt 0 0 }
+.pc-n { flex: none; min-width: 20pt; height: 20pt; border: 1.5pt solid #111; border-radius: 12pt; text-align: center; font-size: 11pt; line-height: 17pt; padding: 0 3pt }
+.wk { margin-bottom: 9pt }
+.wk-ph { display: flex; flex-wrap: wrap; gap: 5pt; margin: 4pt 0 }
+.wk-ph span { position: relative; width: 74pt; height: 56pt; break-inside: avoid }
+.wk-ph img { width: 100%; height: 100%; object-fit: cover }
+.wk-ph b { position: absolute; left: 2pt; top: 2pt; background: #fff; border: 1px solid #111; border-radius: 8pt; padding: 0 4pt; font-size: 8.5pt }
+.pg .wk-t { white-space: pre-wrap; overflow-wrap: anywhere }
+
+@page { margin: .5in }
+@media print {
+    body.act-print { background: #fff }
+    body.act-print, html:has(body.act-print) { height: auto }
+    body.act-print>*:not(#screen-paper) { display: none !important }
+    #screen-paper { position: static; display: block }
+    #screen-paper .top, #screen-paper .savebar, #paperParts { display: none }
+    #screen-paper .scroll { overflow: visible; padding: 0 }
+    #screen-paper .wrap { max-width: none }
+    #paperBody { zoom: 1 !important }
+    .pg { width: auto; padding: 0; margin: 0; border: 0; break-after: page }
+    .part:not(.hidden):not(:has(~ .part:not(.hidden))) .pg:last-child { break-after: auto }
+    .pg * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+}

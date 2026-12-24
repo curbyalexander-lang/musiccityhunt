@@ -11,6 +11,7 @@ function wireOrg() {
     $("#orgBack").onclick = () => { if (state.gameId && state.meta) { show("screen-main"); setTab(state.tab); } else showPicker(); };
     $("#editBack").onclick = () => { state.draft = null; openOrg(); };
     $("#editSave").onclick = saveEditor;
+    $("#actBack").onclick = () => { act = null; openOrg(); };
 }
 function openOrg() { show("screen-org"); renderOrg(); }
 function renderOrg() {
@@ -43,6 +44,7 @@ ${teamMode(g) ? '<span class="chip kind">Teams</span>' : ""}
 <button class="btn small ghost" data-toggle="${esc(g.id)}">${g.status === "closed" ? "Reopen" : "Close"}</button>
 ${teamMode(g) ? `<button class="btn small teal" data-teams="${esc(g.id)}">Teams</button>` : ""}
 <button class="btn small ghost" data-play="${esc(g.id)}">Play</button>
+<button class="btn small ghost" data-act="${esc(g.id)}">Export activity</button>
 ${g.public ? `<button class="btn small teal" data-share="${esc(g.id)}">Copy public link</button>` : ""}
       </div></div>`).join("")
         : `<div class="empty small">No hunts yet. Tap <b>New hunt</b> to make one.</div>`;
@@ -64,6 +66,7 @@ ${orgs.length ? orgs.map(o => `<div class="org-row"><span>${esc(o.email)}</span>
     $$("#orgBody [data-edit]").forEach(b => b.onclick = () => openEditor(b.dataset.edit));
     $$("#orgBody [data-dup]").forEach(b => b.onclick = () => openEditor(b.dataset.dup, true));
     $$("#orgBody [data-teams]").forEach(b => b.onclick = () => openTeamManager(b.dataset.teams));
+    $$("#orgBody [data-act]").forEach(b => b.onclick = () => openActivityBuilder(b.dataset.act));
     $$("#orgBody [data-play]").forEach(b => b.onclick = () => openGame(b.dataset.play));
     $$("#orgBody [data-jcode]").forEach(el => db.ref("gameCodes/" + el.dataset.jcode).once("value")
         .then(c => { el.textContent = c.val() || "not set (edit the hunt to set one)"; }).catch(() => { el.textContent = "couldn't load"; }));
@@ -324,7 +327,8 @@ function renderDanger() {
     if ($("#edDelNo")) $("#edDelNo").onclick = () => { d.confirmDel = false; renderDanger(); };
     if ($("#edDelYes")) $("#edDelYes").onclick = async () => {
         try {
-            await db.ref().update({ ["gameMeta/" + d.id]: null, ["gameStops/" + d.id]: null, ["games/" + d.id]: null, ["gameCodes/" + d.id]: null, ["gameMembers/" + d.id]: null });
+            const links = await activityDeletes(d.id);
+            await db.ref().update({ ["gameMeta/" + d.id]: null, ["gameStops/" + d.id]: null, ["games/" + d.id]: null, ["gameCodes/" + d.id]: null, ["gameMembers/" + d.id]: null, ...links });
             if (readLS(LAST_KEY) === d.id) { try { localStorage.removeItem(LAST_KEY); } catch { } }
             state.draft = null; toast("Hunt deleted"); openOrg();
         } catch (err) { $("#editErr").textContent = "Couldn't delete it: " + err.message; }

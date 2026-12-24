@@ -102,6 +102,27 @@
         }
       }
     },
+    "activities": {
+      "$aid": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || !newData.exists()) && ((auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || (data.exists() && root.child('gameMeta').child(data.child('game').val()).child('owner').val() === auth.uid) || (newData.exists() && root.child('gameMeta').child(newData.child('game').val()).child('owner').val() === auth.uid))",
+        ".validate": "$aid.matches(/^[a-z0-9]{20,40}$/) && newData.child('game').isString() && root.child('gameMeta').child(newData.child('game').val()).exists() && newData.child('title').isString() && newData.child('title').val().length <= 80 && newData.child('question').isString() && newData.child('question').val().length <= 300 && newData.child('band').isString() && newData.child('items').hasChildren()",
+        "items": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.child('label').isString() && (!newData.child('img').exists() || (newData.child('img').isString() && newData.child('img').val().beginsWith('data:image/jpeg') && newData.child('img').val().length <= 200000))"
+          }
+        }
+      }
+    },
+    "gameActivities": {
+      "$game": {
+        ".read": "auth != null && ((auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
+        ".write": "auth != null && ((auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
+        "$aid": {
+          ".validate": "newData.child('question').isString() && newData.child('band').isString()"
+        }
+      }
+    },
     "gameCodes": {
       "$game": {
         ".read": "auth != null && ((auth.token.email != null && auth.token.email.toLowerCase() === 'curbyalexander@gmail.com') || root.child('gameMeta').child($game).child('owner').val() === auth.uid)",
