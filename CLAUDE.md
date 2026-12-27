@@ -14,7 +14,7 @@ A phone web app for GPS and photo hunts. Players go to real places, post a photo
 1. Start from the current `main`, never from a file saved earlier or attached to a chat.
 2. State the plan and any conflicts before coding, unless the fix is small.
 3. Change only the files that need it. Don't rewrite or reformat the others.
-4. If a change needs new database rules, say so first. Committing `database.rules.json` does **not** update Firebase. Curby has to paste it into Firebase (Realtime Database → Rules) and publish it.
+4. If a change needs new database rules, say so first. Committing `database.rules.json` does **not** update Firebase. Curby has to paste it into Firebase (Realtime Database → Rules) and publish it. The two copies matched on 2026-12-27; keep them identical.
 5. Players may be out on a hunt. Don't commit during a live event unless Curby asks.
 
 ## Files
@@ -105,12 +105,12 @@ Demo mode can't test real GPS, Firebase rules or a phone's camera. End with a sh
 
 ## Known issues
 
-- Not yet confirmed (as of 2026-12-27) that `database.rules.json` matches the rules published in Firebase. It changed twice on Dec 24, 2026. If saving an activity or joining a team is refused, check this first.
+- None recorded.
 
 ## Current stage
 
 - **Last finished:** team hunts, team scoring and the four classroom activities (Dec 24, 2026)
-- **Next:** confirm the published rules match, then try a full hunt outdoors on phones before March
+- **Next:** try a full hunt outdoors on phones before March
 - **Later:** _Curby to fill in_
 
 Update this section, "Known issues" and "Design decisions" at the end of every work session.
