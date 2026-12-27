@@ -78,6 +78,9 @@ The `js/` files are plain scripts that share one global scope. They are not modu
 
 - Three hunt types: Scavenger hunt, Find as many, and Picture Charades. A hunt's type can't change after it's created.
 - Stops unlock by location, by location or a code word, or on the honor system.
+- A location reading unlocks stops for 2 minutes. The app asks the phone for a new one after 45 seconds of quiet.
+- A post that's slow to send keeps trying while the app stays open, and the player sees a message after 15 seconds. The same post can't be sent twice.
+- An open map pop-up stays open when new posts arrive. Those posts appear on the map once it's closed.
 - Practice mode lets anyone try three posts from anywhere. Those posts stay on their phone and don't score.
 - Teams can be chosen, random or assigned. Team scores can add up everyone's points, count each stop once, or wait until every teammate has posted (scavenger hunts only).
 - Teachers can export a hunt on paper or as a student link, for four grade bands. Students don't sign in, and their work stays on their own device.
@@ -109,7 +112,8 @@ Demo mode can't test real GPS, Firebase rules or a phone's camera. End with a sh
 
 ## Current stage
 
-- **Last finished:** team hunts, team scoring and the four classroom activities (Dec 24, 2026)
+- **Last finished:** four fixes for playing on phones: quiet GPS, missed taps, stuck uploads and map pop-ups (Dec 27, 2026)
+- **Before that:** team hunts, team scoring and the four classroom activities (Dec 24, 2026)
 - **Next:** try a full hunt outdoors on phones before March
 - **Later:** _Curby to fill in_
 

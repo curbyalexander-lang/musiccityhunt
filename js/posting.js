@@ -158,6 +158,10 @@ function shrink(img, max, q, limit) {
     const out = c.toDataURL("image/jpeg", q);
     return out.length <= limit ? out : null;
 }
+// Posts still on their way to the database. Firebase keeps trying when the signal drops and doesn't
+// report an error, so this is what stops the same post from being sent twice.
+const sendingPosts = new Set();
+const SLOW_SEND = 15000;   // after this long, tell the player the signal is weak
 async function submitPost() {
     if (!pending) return;
     if (pending.q && pending.answer == null) return;
@@ -165,6 +169,8 @@ async function submitPost() {
     const s = pending.stop, btn = $("#postBtn"), errEl = $("#postErr");
     const kind = pending.kind || "stops";
     errEl.textContent = "";
+    const sendKey = [envPath(), s.id, kind === "charades" ? pending.seq : kind === "collect" ? pending.full : ""].join("/");
+    if (sendingPosts.has(sendKey)) { errEl.textContent = "This post is still sending. Keep the app open and it will finish when your signal is stronger."; return; }
     if (kind !== "stops") {
         // Find as many and Picture Charades: post from anywhere, pinned where the player is
         if (!currentPos()) {
@@ -180,7 +186,11 @@ async function submitPost() {
             if (st.set && st.set.slots[pending.seq - 1]) { errEl.textContent = `You've already posted photo ${pending.seq}.`; return; }
         }
     } else if (state.myFound.has(s.id)) { errEl.textContent = "You've already posted here."; return; }
-    else if (!inRange(s)) {
+    else if (!inRange(s) && !state.sim && !gpsFresh()) {
+        refreshGps();
+        errEl.textContent = state.gpsErr || "Checking your location again. Wait a moment, then try again.";
+        return;
+    } else if (!inRange(s)) {
         errEl.textContent = unlockMode(s) === "code"
             ? `You need to be within ${fmtRadius(stopRadius(s))} of ${s.name}, or enter its code word.`
             : `You need to be within ${fmtRadius(stopRadius(s))} of ${s.name} to post. Move a little closer and try again.`;
@@ -212,7 +222,9 @@ async function submitPost() {
     }
     const me = uid(), e = envPath();
     const restore = pending.full ? `Post as ${state.profile.username}` : pending.photoMode === "none" ? "Finish this stop" : "Finish without a photo";
+    const job = pending, gid = state.gameId, closeBtn = $("#cancelBtn");
     btn.disabled = true; btn.textContent = pending.full ? "Uploading…" : "Saving…";
+    if (closeBtn) closeBtn.textContent = "Close";   // the post can't be called back once it's sending
     const id = db.ref(e + "/posts").push().key;
     const updates = {};
     updates[`${e}/posts/${id}`] = {
@@ -224,12 +236,22 @@ async function submitPost() {
         updates[`${e}/thumbs/${id}`] = pending.thumb;
         updates[`${e}/photos/${id}`] = pending.full;
     }
-    const thumb = pending.thumb;
+    const thumb = pending.thumb, seqNow = pending.seq;
+    const slow = setTimeout(() => {
+        const msg = "Weak signal. Your post is still sending. Keep the app open and it will finish when the signal is stronger.";
+        if (pending === job) errEl.textContent = msg; else toast(msg, 6000);
+    }, SLOW_SEND);
+    sendingPosts.add(sendKey);
     try {
-        await db.ref().update(updates);
-        if (thumb) thumbCache.set(state.gameId + "/" + id, Promise.resolve(thumb));
-        const seqNow = pending.seq;
-        closeSheet();
+        try { await db.ref().update(updates); }
+        catch (err) {
+            // After a dropped connection the same post can be sent twice and the repeat refused. If it's there, it saved.
+            const saved = await db.ref(`${e}/posts/${id}`).once("value").then(x => x.exists()).catch(() => false);
+            if (!saved) throw err;
+        }
+        if (thumb) thumbCache.set(gid + "/" + id, Promise.resolve(thumb));
+        if (pending === job) closeSheet();
+        if (state.gameId !== gid) { toast("Your post was saved."); return; }
         const late = teamOnce() && (state.noPts.has(id) || state.noPts.has(me + "|" + s.id));
         if (kind === "collect") toast(late ? "Posted. Your team had already reached its limit." : `+${s.points} points! Keep looking.`);
         else if (kind === "charades") {
@@ -239,11 +261,14 @@ async function submitPost() {
         }
         else toast(teamAll() ? checkInToast(s) : late ? `Posted at ${s.name}. Your team already scored this stop.` : `+${s.points} points at ${s.name}!`);
     } catch (err) {
-        errEl.textContent = String(err.message || err).toLowerCase().includes("permission")
+        const msg = String(err.message || err).toLowerCase().includes("permission")
             ? "That post was refused. You may have already posted here, or the hunt may be closed."
             : "Saving failed. Check your signal and try again.";
+        if (pending !== job) { toast(msg, 6000); return; }   // they closed the sheet while it was sending
+        errEl.textContent = msg;
         btn.disabled = false; btn.textContent = restore;
-    }
+        if (closeBtn) closeBtn.textContent = "Cancel";
+    } finally { clearTimeout(slow); sendingPosts.delete(sendKey); }
 }
 
 // ---------------- account sheet ----------------

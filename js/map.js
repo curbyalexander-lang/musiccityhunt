@@ -110,7 +110,12 @@ function ensureMap() {
     L.control.zoom({ position: "topright" }).addTo(map);
     stopLayer = L.layerGroup().addTo(map);
     postLayer = L.layerGroup().addTo(map);
-    map.on("zoomend", () => updateMapLayers());
+    map.on("zoomend", () => updateMapLayers(true));
+    map.on("popupopen", e => { openPop = e.popup; });
+    map.on("popupclose", e => {
+        if (openPop === e.popup) openPop = null;
+        if (mapRedrawDue) setTimeout(() => { if (mapRedrawDue) updateMapLayers(); }, 0);
+    });
     map.on("click", e => {
         if (!simOK()) return;
         state.sim = { lat: e.latlng.lat, lng: e.latlng.lng, acc: 5, ts: Date.now() };
@@ -128,8 +133,14 @@ function fitAll() {   // returns false when there's nothing to show yet
     if (me) { map.setView([me.lat, me.lng], 14); return true; }
     return false;
 }
-function updateMapLayers() {
+// Redrawing the pins closes any open pop-up, so while one is open, new posts wait until it's closed.
+// A pop-up for a post that has since been deleted doesn't hold anything up.
+let openPop = null, mapRedrawDue = false;
+const popInUse = () => !!openPop && state.tab === "map" && (openPop._postIds || []).every(id => findPost(id));
+function updateMapLayers(force) {
     if (!map || screen !== "screen-main") return;
+    if (!force && popInUse()) { mapRedrawDue = true; return; }
+    mapRedrawDue = false;
     stopLayer.clearLayers(); postLayer.clearLayers();
     const counts = {};
     state.posts.forEach(p => counts[p.locId] = (counts[p.locId] || 0) + 1);
@@ -168,6 +179,7 @@ function updateMapLayers() {
                 ${p.noPhoto ? `<span class="pop-th q">❓</span>` : `<span class="pop-th" data-th="${esc(p.id)}"></span>`}
                 <span class="pop-txt"><b>${esc(p.username)}${teamTag(p.uid)}</b><small>${esc(postLabel(p))} · ${ago(p.ts)}</small>${p.caption ? `<span>${esc(p.caption)}</span>` : ""}</span>
             </button>`).join("")}</div>`, { maxHeight: 280, minWidth: 230, autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
+        mk.getPopup()._postIds = g.posts.map(p => p.id);
         mk.on("popupopen", ev => {
             const el = ev.popup.getElement();
             el.querySelectorAll("[data-th]").forEach(t => loadThumb(t.dataset.th).then(u => { if (u) t.style.backgroundImage = `url(${u})`; }));
@@ -179,6 +191,7 @@ function updateMapLayers() {
     groups.filter(g => g.posts.length === 1).map(g => g.posts[0]).forEach(p => {
         const mk = L.marker([p.lat, p.lng], { zIndexOffset: 800, icon: L.divIcon({ className: "", html: `<div class="post-dot" style="background:${playerColor(p)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(postLayer);
         mk.bindPopup(`${p.noPhoto ? `<div class="pop-q">❓ Answered the question${p.correct === true ? " correctly" : ""}</div>` : `<div class="pop-ph" data-pop="${esc(p.id)}"></div>`}<div class="pop-nm">${esc(p.username)}${teamTag(p.uid)}</div><div class="pop-sub">${esc(postLabel(p))} · ${ago(p.ts)}</div>${p.caption ? `<div style="margin-top:4px">${esc(p.caption)}</div>` : ""}`, { autoPanPaddingTopLeft: L.point(12, 64), autoPanPaddingBottomRight: L.point(12, 60) });
+        mk.getPopup()._postIds = [p.id];
         mk.on("popupopen", ev => {
             const el = ev.popup.getElement().querySelector("[data-pop]");
             loadThumb(p.id).then(u => { if (u && el) el.style.backgroundImage = `url(${u})`; });
