@@ -7,6 +7,7 @@
 // ============================================================================
 function detachGame() {
     gameRefs.forEach(r => r.off()); gameRefs = [];
+    if (map) map.closePopup();
     state.roster = {}; state.rosterLoaded = false; state.rosterFor = null;
 }
 function closeGame() {
@@ -154,6 +155,7 @@ async function shareHunt(id = state.gameId) {
 
 function wireMain() {
     $$(".tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+    wireHuntPress();
     $("#scorePill").onclick = openAccount;
     $("#homeBtn").onclick = () => { closeSheet(); showPicker(); };
     $("#orgBtn").onclick = () => { closeSheet(); openOrg(); };
@@ -175,16 +177,46 @@ function setTab(t) {
 function startGps() {
     if (!("geolocation" in navigator)) { state.gpsErr = "This browser can't share location."; renderGps(); return; }
     if (watchId != null) return;
-    watchId = navigator.geolocation.watchPosition(p => {
-        state.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now() };
-        state.gpsErr = null;
-        if (screen === "screen-main") { renderGps(); if (state.tab === "hunt") renderHunt(); updateMeMarker(); }
-    }, err => {
-        state.gpsErr = err.code === 1
-            ? "Location is blocked. Allow location for this site in your browser settings, then reload."
-            : "Can't get a GPS fix yet. Try stepping outside.";
-        if (screen === "screen-main") renderGps();
-    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+    watchGps();
+    // Phones can go quiet while a player stands still, so ask again before the last reading gets too old.
+    setInterval(() => {
+        if (document.hidden) return;
+        if (gpsAge() > GPS_ASK_AGAIN) refreshGps();
+        if (gpsWasFresh !== gpsFresh()) gpsChanged();
+    }, 10000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && gpsAge() > 20000) refreshGps(); });
+}
+const GPS_MAX_AGE = 120000;     // a reading older than this can't unlock a stop
+const GPS_ASK_AGAIN = 45000;    // ask the phone for a new reading once the last one is this old
+let gpsAskedAt = 0, gpsBlocked = false, gpsWasFresh = false;
+const gpsAge = () => state.pos ? Date.now() - state.pos.ts : Infinity;
+const gpsFresh = () => gpsAge() <= GPS_MAX_AGE;
+function watchGps() {
+    if (watchId != null) navigator.geolocation.clearWatch(watchId);
+    watchId = navigator.geolocation.watchPosition(gotGps, gpsFailed, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+}
+function gotGps(p) {
+    state.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now() };
+    state.gpsErr = null; gpsBlocked = false;
+    gpsChanged();
+}
+function gpsFailed(err) {
+    gpsBlocked = err.code === 1;
+    state.gpsErr = gpsBlocked
+        ? "Location is blocked. Allow location for this site in your browser settings, then reload."
+        : "Can't get a GPS fix yet. Try stepping outside.";
+    gpsChanged();
+}
+function gpsChanged() {
+    gpsWasFresh = gpsFresh();
+    if (screen === "screen-main") { renderGps(); if (state.tab === "hunt") renderHunt(); updateMeMarker(); }
+}
+// Turning tracking off and on makes the phone send a new reading. Asking for a single reading
+// (getCurrentPosition) isn't as reliable: it can wait until the player moves.
+function refreshGps() {
+    if (!state.pos || gpsBlocked || Date.now() - gpsAskedAt < 40000) return;
+    gpsAskedAt = Date.now();
+    watchGps();
 }
 function currentPos() { return state.sim || state.pos; }
 
@@ -229,13 +261,14 @@ function renderGps() {
         return;
     }
     if (!n) { txt.textContent = "This hunt doesn't have any stops yet."; return; }
+    if (!gpsFresh()) { bar.classList.add("warn"); txt.textContent = state.gpsErr || "Checking your location again…"; return; }
     if (acc > Math.max(stopRadius(n.s), 30)) { bar.classList.add("warn"); txt.textContent = `Weak GPS signal (±${acc} m). Step outside or away from tall buildings.`; return; }
     bar.classList.add("ok");
     txt.textContent = n.d <= stopRadius(n.s) ? `You're at ${n.s.name}!` : `GPS ±${acc} m · nearest stop: ${n.s.name}, ${fmtDist(n.d)}`;
 }
 function nearStop(s) {   // GPS (or a practice/test location) inside this stop's unlock area
     const p = currentPos(); if (!p) return false;
-    if (!state.sim && Date.now() - p.ts > 120000) return false;
+    if (!state.sim && !gpsFresh()) return false;
     return distM(p, s) <= stopRadius(s);
 }
 function inRange(s) {    // may the player post at this stop right now?
@@ -281,7 +314,23 @@ function render() {
     updateMapLayers();
 }
 
+// Redrawing the Hunt tab while a finger is on it would replace the button being tapped, and the tap
+// would be lost. So redraws wait until the tap (or the start of a scroll) is over.
+let huntPressed = false, huntRedrawDue = false, huntPressT = null, huntHTML = "", huntNode = null;
+function wireHuntPress() {
+    const done = () => {
+        clearTimeout(huntPressT); huntPressed = false;
+        if (huntRedrawDue) setTimeout(() => { if (huntRedrawDue && !huntPressed && screen === "screen-main" && state.tab === "hunt") renderHunt(); }, 0);
+    };
+    const releaseIn = ms => { clearTimeout(huntPressT); huntPressT = setTimeout(done, ms); };
+    $("#tab-hunt").addEventListener("pointerdown", () => { huntPressed = true; releaseIn(5000); });
+    document.addEventListener("click", () => { if (huntPressed) done(); }, true);          // runs before the button's own action
+    document.addEventListener("pointerup", () => { if (huntPressed) releaseIn(400); });    // the click comes just after this
+    document.addEventListener("pointercancel", () => { if (huntPressed) done(); });
+}
 function renderHunt() {
+    if (huntPressed) { huntRedrawDue = true; return; }
+    huntRedrawDue = false;
     if (gameKind() === "collect") return renderHuntCollect();
     if (gameKind() === "charades") return renderHuntCharades();
     const p = currentPos(), found = state.myFound, open = isOpen();
@@ -291,7 +340,7 @@ function renderHunt() {
     const list = state.stops.map(s => ({ s, d: p ? distM(p, s) : null, f: found.get(s.id), near: inRange(s) }));
     list.sort((a, b) => (b.near - a.near) || (!!a.f - !!b.f) || (a.d != null && b.d != null ? a.d - b.d : 0));
     const pct = state.total ? Math.round(100 * state.myPts / state.total) : 0;
-    $("#tab-hunt").innerHTML = `<div class="wrap">
+    const html = `<div class="wrap">
     <div class="dash">
       <div class="hello">Your hunt</div>
       <div class="who">${esc(state.profile ? state.profile.username : "")}</div>
@@ -334,6 +383,9 @@ function renderHunt() {
       </div>`).join("") : `<div class="empty small">This hunt doesn't have any stops yet.</div>`}
     <p class="hint" style="text-align:center;margin-top:16px">${open ? "Get close to a stop and its button appears. Each stop says how close you need to be." : "This hunt is closed, so posting is turned off."}</p>
   </div>`;
+    const box = $("#tab-hunt");
+    if (html === huntHTML && huntNode && box.firstElementChild === huntNode) return;   // nothing changed
+    box.innerHTML = html; huntHTML = html; huntNode = box.firstElementChild;
     wireTeamCard();
     $$("#tab-hunt [data-post]").forEach(b => b.onclick = () => openPost(state.stopById[b.dataset.post]));
     $$("#tab-hunt [data-practice-start]").forEach(b => b.onclick = () => startPractice());
